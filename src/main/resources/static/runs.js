@@ -214,6 +214,7 @@
     if (currentRun !== requestedRun) return;
     const totals = {}, perModel = new Map(); let total = 0, done = 0, reused = 0;
     for (const count of data.counts) {
+      if (!names.has(count.model_key)) continue;
       const n = Number(count.count); total += n;
       totals[count.status] = (totals[count.status] || 0) + n;
       reused += Number(count.reused);
@@ -226,7 +227,7 @@
     document.getElementById('run-live-status').textContent = run.status.replaceAll('_', ' ');
     document.getElementById('active-run-detail').textContent = `Run ${run.id} · ${done} of ${total} items finished`;
     const bar = document.getElementById('run-total-progress'); bar.max = total || 1; bar.value = done;
-    document.getElementById('run-counts').textContent = `Valid: ${totals.VALID || 0} · Invalid responses: ${totals.INVALID_RESPONSE || 0} · API errors: ${totals.HTTP_ERROR || 0} · Uncertain: ${totals.UNCERTAIN || 0} · Cancelled: ${totals.CANCELLED || 0} · Reused: ${reused}`;
+    document.getElementById('run-counts').textContent = `In flight: ${totals.IN_FLIGHT || 0} · Pending: ${totals.PENDING || 0} · Valid: ${totals.VALID || 0} · Invalid responses: ${totals.INVALID_RESPONSE || 0} · API errors: ${totals.HTTP_ERROR || 0} · Uncertain: ${totals.UNCERTAIN || 0} · Cancelled: ${totals.CANCELLED || 0} · Reused: ${reused}`;
     const groups = document.getElementById('live-model-progress'); groups.replaceChildren();
     for (const [key, count] of perModel) {
       const row = node('div', undefined, 'run-progress-row'), progress = node('progress');
@@ -255,8 +256,9 @@
     const data = await request('/' + currentRun + '/responses?page=' + responsePage);
     document.getElementById('run-response-panel').hidden = false;
     const list = document.getElementById('run-response-rows'); list.replaceChildren();
-    if (!data.rows.length) list.append(node('p', 'No responses on this page.'));
-    for (const row of data.rows) {
+    const visibleRows = data.rows.filter(row => names.has(row.model_key));
+    if (!visibleRows.length) list.append(node('p', 'No responses for displayed models on this page.'));
+    for (const row of visibleRows) {
       const el = node('article', undefined, 'saved-response-row');
       el.append(node('strong', `${row.instance_id} · ${names.get(row.model_key) || row.model_key}`));
       el.append(responseField('Response status', `${row.status.replaceAll('_', ' ')}${row.status === 'VALID' ? ' (matches the required response format)' : ''}${row.reused ? ' · Reused from a previous run' : ''}`));

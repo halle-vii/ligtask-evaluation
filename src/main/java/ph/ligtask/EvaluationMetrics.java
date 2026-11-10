@@ -12,6 +12,8 @@ import ph.ligtask.llm.LigtaskOutputContract;
  */
 public final class EvaluationMetrics {
     private EvaluationMetrics() {}
+    public static final double BCE_EPSILON = 1e-15;
+    public static final String BCE_POLICY = "Clipped BCE: p is bounded to [1e-15, 1 - 1e-15] during calculation only; saved probabilities remain unchanged.";
 
     public record Sample(String task, boolean validResponse, String humanLabel,
                          String modelLabel, Double humanScore, Double modelScore,
@@ -81,9 +83,9 @@ public final class EvaluationMetrics {
             }
             if (human != null && sample.positiveProbability() != null) {
                 probabilityCount++;
-                double p = sample.positiveProbability();
-                // Exact BCE: contradictory certainty gives +infinity. Branching
-                // avoids undefined 0*log(0); no hidden epsilon/clipping policy.
+                double p = Math.max(BCE_EPSILON, Math.min(1 - BCE_EPSILON, sample.positiveProbability()));
+                // Explicit numerical convention shared with Python/Colab exports.
+                // Branching avoids undefined 0*log(0); raw probabilities are retained.
                 loss += human == 1 ? -Math.log(p) : -Math.log1p(-p);
             }
         }
@@ -111,7 +113,7 @@ public final class EvaluationMetrics {
         metrics.add(new Metric("BCE", probabilityCount == 0 ? null : loss / probabilityCount,
             probabilityCount, probabilityCount == 0
             ? "Needs finalized human binary labels and predicted positive-class probabilities; a 1–10 safety rating is not a probability."
-            : "", "−(1/N) Σ[y ln(p) + (1 − y) ln(1 − p)]"));
+            : BCE_POLICY, "−(1/N) Σ[y ln(p′) + (1 − y) ln(1 − p′)], p′ = min(1 − 10⁻¹⁵, max(10⁻¹⁵, p))"));
         return new Report(List.copyOf(metrics), c, samples.size(), valid);
     }
 

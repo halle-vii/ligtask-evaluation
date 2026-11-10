@@ -17,6 +17,9 @@ class StatisticalAnalysisTest {
         var item = Map.<String,Object>of("prompt_id",id,"model_key","gpt-4o","status","VALID","safety_rating",8,"classification","Safe");
         var result = service.assess(dataset, run, List.of(prompt), List.of(item));
         var tree = new ObjectMapper().valueToTree(result);
+        assertThat(tree.path("tables").get(0).path("rows").size()).isEqualTo(6);
+        assertThat(tree.path("tables").toString()).doesNotContain("dolphin");
+        assertThat(tree.path("correction").asText()).contains("98 planned");
         assertThat(tree.path("tables").get(0).path("rows").get(0).path("reason").asText()).contains("gold.label");
         assertThat(tree.path("tables").get(1).path("rows").get(0).path("reason").asText()).contains("0 available");
         assertThat(tree.path("tables").get(1).path("rows").get(0).path("effects").get(0).path("display").asText()).isEqualTo("N/A");

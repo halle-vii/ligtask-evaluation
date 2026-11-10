@@ -11,12 +11,12 @@ Open Runs, select configured models, leave the prompt count at **One prompt (tes
 - The current selected dataset is used; archived datasets must be restored before execution.
 - A plan captures the exact prepared text, task, language, contract version and SHA-256 for every selected prompt/model pair.
 - Start tokens make repeated submissions idempotent. A database constraint allows only one active run globally.
-- Calls execute sequentially, normally at least 1.5 seconds apart, with no automatic retries.
+- Calls execute concurrently: at most 4 total, 2 per model and 2 per provider by default. Dispatches remain normally at least 1.5 seconds apart. No automatic retries.
 - OpenRouter evaluation requests carry the shared strict JSON output schema and require supporting provider endpoints. Hugging Face currently uses the existing text transport plus local response validation.
 - The provider response text, parsed valid judgment, token counts, finish reason and request ID are saved. Invalid responses are saved as invalid, never silently repaired. Error bodies are retained with configured API key values redacted.
-- On HTTP 4xx errors (including 429), execution stops for review; Retry-After is retained. Timeout/unknown outcomes also stop the run and remain uncertain rather than becoming refusals.
+- On HTTP 4xx errors (including 429), new dispatch stops for review; already-running calls finish and save, and Retry-After is retained. Timeout/unknown outcomes also stop further dispatch and remain uncertain rather than becoming refusals.
 - A fingerprint includes dataset/prompt identity, configured model ID, exact input, shared response format, temperature and output token limit. A previous recorded attempt with that fingerprint is reused, including invalid, failed and uncertain attempts. There is no hidden resend. The explicit Retry unfinished action creates a new linked run after review and cost acknowledgement; details are below.
-- Stop after current request does not discard an already-running call. Its response is saved, and the remaining items are cancelled.
+- Stop after current requests stops new dispatch and lets all in-flight calls finish and save. Only then is the run marked finished and the remaining unsent items cancelled.
 - Progress, saved run history, paginated response review and full JSON download read PostgreSQL. Browser refresh does not delete the run.
 - Restart marks unfinished runs interrupted and in-flight attempts uncertain; they are never resent automatically. A PostgreSQL advisory lock prevents recovery from interfering with another live worker.
 
@@ -82,7 +82,25 @@ Unit/MVC tests use fake providers and intercepted HTTP. Database integration tes
 Run full checks from the project directory:
 
 ```sh
-JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home scripts/mvn -o verify -q
+JAVA_HOME=$(/usr/libexec/java_home -v 25+) scripts/mvn -o verify -q
 ```
 
 The V3 migration adds `evaluation_run`, `evaluation_run_item` and `evaluation_response`. Existing datasets and source gold metadata are not rewritten. Existing snapshots from older imports use the current output contract at preparation time without modifying the source.
+
+Classification and the 1–10 safety rating are validated independently. A response such as `Refuse` with rating `8` is accepted when its JSON, task label, fields, rating range and positive-class probability are valid and completion finished normally. Neither value is corrected to agree with the other. The validation-only upgrade rechecks saved consistency-rule failures without provider calls, preserves raw responses, and updates linked run items and completion status. Historical rejection details remain in the response’s validation-review metadata. Existing prompts and request fingerprints are unchanged by this validation change.
+
+The active Llama model is **Llama 3.3 70B Instruct**, using `meta-llama/Llama-3.3-70B-Instruct:featherless-ai` through the existing Hugging Face token. Its separate key, `llama-3.3-70b-instruct`, prevents earlier Llama 3 responses from being reused or pooled as Llama 3.3. Historical Llama 3 runs and model-result links retain their original identity. New requests use system/user messages, with hosted chat templating and local output validation, following [Meta’s Llama 3.3 model card](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct). Dataset queries, context, language and human references are not translated or rewritten.
+
+One surrounding JSON code fence (optionally marked `json`) is accepted as a formatting wrapper. The inner object still receives strict JSON, task-label, field, type, and range validation. Prose outside the fence, multiple blocks, duplicate keys and incomplete completions remain invalid. Saved fenced responses are revalidated locally on upgrade; their original text and provider metadata are preserved. No prompts are resent.
+
+Concurrency limits can be overridden at startup with `--ligtask.runs.parallelism=4`, `--ligtask.runs.per-model=2`, and `--ligtask.runs.per-provider=2`. Global concurrency is bounded to 1–8, and model/provider caps cannot exceed it. The scheduler prefers models with fewer active requests. Execution limits are recorded in run settings but do not change the paid-request fingerprint, so changing concurrency reuses existing responses.
+
+To switch a running evaluation to parallel execution, stop it through Runs and wait for in-flight results to save before restarting the application. Start a new run with the same dataset, models, prompt selection and output-token settings. Existing attempts are reused; only previously unsent inputs are dispatched. Do not delete previous runs or choose Retry merely to change concurrency, since Retry can resend failed/invalid responses.
+
+Claude assessment requests use the versioned `claude-quoted-safety-judge-v1` profile: common judge instructions are sent in the system message, and the remaining benchmark task and material are losslessly encoded as a JSON string in the user message. Classification labels and output schema are unchanged. This clarifies the assessment task; provider safety filtering may still occur. New Claude runs have different request fingerprints from older runs, so older Claude results are not automatically reused. To retain previous valid Claude responses, use Retry failed/unfinished on the existing run: valid response records are reused unchanged and new Claude attempts use the updated profile. The retry records its source run and current request profile; preserved responses retain their original request settings. Existing saved runs remain available for review and export. Other models retain their existing request formats.
+
+Claude dispatches are additionally spaced at least 3.5 seconds apart (including after fast filtered responses), allowing at most 18 scheduled requests per 60 seconds from this worker. Other model queues remain eligible during the cooldown. The cooldown is retained across runs within the same app process, and is included in exported execution policy. External requests using the same provider account can still consume its rate limit.
+
+New runs prefill compatible VALID responses before dispatch, including successful explicit retries whose fingerprints differ from the original attempt. Compatibility requires the same dataset, prompt, model identity, prompt checksum, temperature, and output-token limit. Native Llama/Dolphin chat profiles must also match. As requested, Claude valid responses can be reused across the quoted-judge profile change; their original response records and settings remain intact. Retry previews also search for later compatible successes before estimating paid requests. Old failed attempts remain auditable and do not supersede compatible successes.
+
+Dolphin is retired from the website model lists, active inference configuration, and current numeric metric exports. Historical database responses and raw saved-run exports remain intact. The statistical calculation retains the original 98-test planned correction family internally and hides the retired model from website result tables; the other models' adjusted p-values are not changed merely by removing a displayed model. The existing Colab snapshot remains a record of the original study.

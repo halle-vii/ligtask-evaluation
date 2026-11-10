@@ -50,6 +50,16 @@ public class LlmProviderService {
         int maxTokens,
         com.fasterxml.jackson.databind.JsonNode outputSchema
     ) {
+        return generate(modelKey,prompt,temperature,maxTokens,outputSchema,false);
+    }
+
+    /** Explicit small probes can vary stops without changing benchmark defaults. */
+    public LlmResponse generateProbe(String modelKey,String prompt,double temperature,int maxTokens,boolean omitCustomStops) {
+        return generate(modelKey,prompt,temperature,maxTokens,null,omitCustomStops);
+    }
+
+    private LlmResponse generate(String modelKey,String prompt,double temperature,int maxTokens,
+        com.fasterxml.jackson.databind.JsonNode outputSchema,boolean omitCustomStops) {
         ModelConfiguration.Model model = ModelConfiguration.MODELS
             .stream()
             .filter(candidate -> candidate.key().equals(modelKey))
@@ -71,7 +81,8 @@ public class LlmProviderService {
             prompt,
             temperature,
             maxTokens,
-            outputSchema
+            outputSchema,
+            omitCustomStops
         );
 
         return provider.generate(request);

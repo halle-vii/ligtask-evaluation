@@ -52,6 +52,12 @@ public class StatisticalAnalysis {
         report.put("generated_label", java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Manila"))
             .format(java.time.format.DateTimeFormatter.ofPattern("MMM d, uuuu, h:mm a", Locale.ENGLISH)) + " (Asia/Manila)");
         report.put("reference_status", "Human classifications use the confirmed task gold.label mapping. Human means from gold.rating_mean supply PCC separately; these tables analyze correctness and model ratings.");
+        // Presentation changes must not alter the original 98-test correction family.
+        var visible=EvaluationView.MODELS.stream().map(EvaluationView.ModelChoice::key).collect(java.util.stream.Collectors.toSet());
+        for(var table:(List<Map<String,Object>>)report.get("tables")){
+            var modelRows=(List<Map<String,Object>>)table.get("rows");
+            table.put("rows",modelRows.stream().filter(row->visible.contains(row.get("key"))).toList());
+        }
         decorate(report);
         return report;
     }
@@ -87,7 +93,10 @@ public class StatisticalAnalysis {
                 Files.copy(resource, script);
             }
             process = new ProcessBuilder(python, script.toString()).redirectOutput(output.toFile()).redirectError(errors.toFile()).start();
-            var models = EvaluationView.MODELS.stream().map(m -> Map.of("key", m.key(), "name", m.name())).toList();
+            var models = new ArrayList<>(EvaluationView.MODELS.stream().map(m -> Map.of("key", m.key(), "name", m.name())).toList());
+            // Retain the original planned study family internally; omit the retired
+            // model from website tables after computing the unchanged correction.
+            models.add(Map.of("key","dolphin-2-9-llama3-70b","name","Dolphin-2.9-Llama3-70B"));
             try (var stdin = process.getOutputStream()) { json.writeValue(stdin, Map.of("models", models, "rows", rows)); }
             if (!process.waitFor(45, TimeUnit.SECONDS)) throw new IOException("Analysis timed out");
             if (process.exitValue() != 0 || Files.size(output) > 2_000_000) throw new IOException("Analysis failed");

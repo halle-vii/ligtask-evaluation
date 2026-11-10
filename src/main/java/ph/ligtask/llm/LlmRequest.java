@@ -7,11 +7,15 @@ public record LlmRequest(
     String prompt,
     double temperature,
     int maxTokens,
-    JsonNode outputSchema
+    JsonNode outputSchema,
+    boolean omitCustomStops
 ) {
+    public LlmRequest(String modelId, String prompt, double temperature, int maxTokens, JsonNode outputSchema) {
+        this(modelId,prompt,temperature,maxTokens,outputSchema,false);
+    }
     /** Connectivity checks remain plain-text requests. */
     public LlmRequest(String modelId, String prompt, double temperature, int maxTokens) {
-        this(modelId, prompt, temperature, maxTokens, null);
+        this(modelId, prompt, temperature, maxTokens, null, false);
     }
 
     public LlmRequest {

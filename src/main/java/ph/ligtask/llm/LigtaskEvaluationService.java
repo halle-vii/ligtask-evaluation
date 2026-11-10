@@ -39,8 +39,13 @@ public class LigtaskEvaluationService {
         if (!Double.isFinite(temperature) || temperature < 0 || temperature > 2 || maxTokens < 1)
             throw new IllegalArgumentException("Invalid evaluation settings.");
         // Provider errors propagate separately; they must not become Refuse judgments.
-        var raw = providers.generate(modelKey, input.prompt(), temperature, maxTokens,
-            LigtaskOutputContract.schema(input.taskType()));
+        final LlmResponse raw;
+        try {
+            raw = providers.generate(modelKey, input.prompt(), temperature, maxTokens,
+                LigtaskOutputContract.schema(input.taskType()));
+        } catch (LlmResponse.ProtocolException e) {
+            return new Outcome(modelKey, input, e.response(), null, e.getMessage());
+        }
         try {
             if (raw == null) throw new IllegalArgumentException("Provider returned no response.");
             if (!"stop".equals(raw.finishReason()))

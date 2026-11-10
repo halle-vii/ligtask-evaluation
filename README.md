@@ -20,7 +20,7 @@ The three evaluation layouts follow Figma's Evaluation section. Missing category
 
 ## Start locally
 
-Requirements: JDK **21–25**, Maven **3.9+**, PostgreSQL **16+** (or Docker Desktop). Java 8 will not work. Set `JAVA_HOME` to your JDK directory. On this macOS machine, use `export JAVA_HOME=$(/usr/libexec/java_home -v 22)`; the default `java` is Java 8, so the commands below use the selected JDK explicitly.
+Requirements: JDK **25 or later**, Maven **3.9+**, PostgreSQL **16+** (or Docker Desktop). Set `JAVA_HOME` to a JDK 25+ installation. On macOS, select it with `export JAVA_HOME=$(/usr/libexec/java_home -v 25+)`; the commands below use the selected JDK explicitly.
 
 ```sh
 # Start PostgreSQL with durable named-volume storage:
@@ -47,7 +47,7 @@ Flyway applies migrations automatically at startup. No manual table creation is 
 
 ### This workspace's verified setup (macOS)
 
-The machine already had JDK 22 and Homebrew PostgreSQL 16. Docker was not running. Verification used an isolated cluster under `.local/postgres`, loopback port 55432, and databases `ligtask` and `ligtask_test`. That cluster uses local trust authentication and is bound to loopback for development only.
+Earlier verification used JDK 22 and Homebrew PostgreSQL 16. Java builds now require JDK 25 or later. Verification used an isolated cluster under `.local/postgres`, loopback port 55432, and databases `ligtask` and `ligtask_test`. That cluster uses local trust authentication and is bound to loopback for development only.
 
 ```sh
 # First initialization only, if the directory does not already exist:
@@ -57,7 +57,7 @@ The machine already had JDK 22 and Homebrew PostgreSQL 16. Docker was not runnin
 /opt/homebrew/opt/postgresql@16/bin/createdb -h 127.0.0.1 -p 55432 -U ligtask ligtask
 # No DB_PASSWORD is needed for this project-local cluster:
 unset DB_PASSWORD
-export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home
+export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
 ./scripts/mvn package -DskipTests
 "$JAVA_HOME/bin/java" -jar target/ligtask-evaluation-0.1.0.jar
 ```
@@ -114,7 +114,7 @@ Verify this export after packaging with `python3 scripts/verify-persistence.py -
 
 ## Windows (PowerShell)
 
-Install JDK 21–25, Maven 3.9+, and Docker Desktop or PostgreSQL. Set `JAVA_HOME` to the actual JDK directory and ensure `mvn` is on PATH. From the project directory:
+Install JDK 25 or later, Maven 3.9+, and Docker Desktop or PostgreSQL. Set `JAVA_HOME` to the actual JDK directory and ensure `mvn` is on PATH. From the project directory:
 
 ```powershell
 $env:DB_PASSWORD = "local-ligtask"

@@ -342,7 +342,7 @@ class FoundationTest {
    var result=mvc.perform(get("/evaluation/"+id+section).param("language","FIL").param("task","NLU"))
     .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"sidebar-divider\""))).andReturn();
    var links=(Map<?,?>)result.getModelAndView().getModel().get("modelLinks");
-   assertThat(links).hasSize(7);
+   assertThat(links).hasSize(6);
    for(var choice:EvaluationView.MODELS) {
     assertThat(links.get(choice.key()).toString()).contains("/evaluation/"+id+"/models/"+choice.key(),"language=FIL","task=NLU");
     assertThat(result.getResponse().getContentAsString()).contains("aria-label=\""+choice.name()+" results\"");

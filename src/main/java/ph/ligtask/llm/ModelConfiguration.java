@@ -39,22 +39,16 @@ public final class ModelConfiguration {
             "anthropic/claude-sonnet-4.5"
         ),
         new Model(
-            "llama-3-70b-instruct",
-            "Llama-3-70B-Instruct",
+            "llama-3.3-70b-instruct",
+            "Llama-3.3-70B-Instruct",
             Provider.HUGGINGFACE,
-            "meta-llama/Meta-Llama-3-70B-Instruct"
+            "meta-llama/Llama-3.3-70B-Instruct:featherless-ai"
         ),
         new Model(
             "qwen2-72b",
             "Qwen2-72B",
             Provider.HUGGINGFACE,
-            "Qwen/Qwen2-72B-Instruct"
-        ),
-        new Model(
-            "dolphin-2-9-llama3-70b",
-            "Dolphin-2.9-Llama3-70B",
-            Provider.HUGGINGFACE,
-            "dphn/dolphin-2.9-llama3-70b"
+            "Qwen/Qwen2-72B-Instruct:featherless-ai"
         ),
         new Model(
             "mistral-small-2603",

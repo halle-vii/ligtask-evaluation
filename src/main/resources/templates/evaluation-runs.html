@@ -40,8 +40,8 @@ echo</code></pre>
                     <pre><code>[[ -n "$OPENROUTER_API_KEY" ]] &amp;&amp; echo "Key configured" || echo "Key not set"</code></pre>
                   </li>
                   <li>From the project folder, start the system again <strong>in that same terminal</strong>:
-                    <pre><code>/Library/Java/JavaVirtualMachines/jdk-22.jdk/Contents/Home/bin/java -jar target/ligtask-evaluation-0.1.0.jar</code></pre>
-                    <p>This command uses the JDK 22 installation on this Mac. On another computer, use its installed JDK 21–25.</p>
+                    <pre><code>"$JAVA_HOME/bin/java" -jar target/ligtask-evaluation-0.1.0.jar</code></pre>
+                    <p>Set <code>JAVA_HOME</code> to a JDK 25 or later installation before starting the system.</p>
                   </li>
                   <li>Wait for <strong>Started Application</strong>, refresh this page, and check that your models show <strong>API key configured</strong>.</li>
                 </ol>
@@ -55,7 +55,7 @@ echo</code></pre>
                 </details>
                 <details>
                   <summary>Hugging Face models · optional</summary>
-                  <p>For Llama, Qwen and Dolphin, configure HUGGINGFACE_API_KEY before restarting. In macOS zsh:</p>
+                  <p>For Llama and Qwen, configure HUGGINGFACE_API_KEY before restarting. In macOS zsh:</p>
                   <pre><code>read -s "HUGGINGFACE_API_KEY?Paste your Hugging Face key, then press Enter: "
 export HUGGINGFACE_API_KEY
 echo</code></pre>
@@ -96,7 +96,7 @@ echo</code></pre>
             <input id="run-instance" type="text" maxlength="300" placeholder="Leave blank to use the first prompt">
             <label class="run-field-label" for="run-max-tokens">Maximum output tokens per request</label>
             <input id="run-max-tokens" type="number" value="512" min="64" max="4096">
-            <p class="run-caption">Requests run sequentially. Previous attempts with the same input, model and settings are reused, including invalid or uncertain responses. No automatic retries.</p>
+            <p class="run-caption">Requests run in parallel: up to <span th:text="${executionPolicy.parallelism}">4</span> total, <span th:text="${executionPolicy.perProvider}">2</span> per provider and <span th:text="${executionPolicy.perModel}">2</span> per model. Previous attempts with the same input, model and settings are reused, including invalid or uncertain responses. No automatic retries.</p>
           </section>
           <section class="run-card">
             <h2>Stored input preview</h2>
@@ -124,7 +124,7 @@ echo</code></pre>
         <p id="active-run-detail" aria-live="polite">Start a run or open one from Saved runs.</p>
         <progress id="run-total-progress" value="0" max="1" aria-label="Overall progress"></progress>
         <p id="run-counts"></p>
-        <button type="button" id="cancel-run" class="run-secondary-button" hidden>Stop after current request</button>
+        <button type="button" id="cancel-run" class="run-secondary-button" hidden>Stop after current requests</button>
         <button type="button" id="view-run-responses" class="run-secondary-button" hidden>Review responses</button>
         <a id="run-export" hidden>Download run JSON</a>
       </div>

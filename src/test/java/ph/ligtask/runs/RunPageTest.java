@@ -23,6 +23,7 @@ class RunPageTest {
     @MockitoBean LigtaskPromptBuilderService builder;@MockitoBean RunCoordinator coordinator;@MockitoBean RunStore runs;
     final UUID dataset=UUID.randomUUID();
     @BeforeEach void setup(){
+        when(coordinator.executionPolicy()).thenReturn(Map.of("parallelism",4,"perModel",2,"perProvider",2,"dispatchIntervalMs",1500));
         var meta=new HashMap<String,Object>();meta.put("id",dataset);meta.put("name","Synthetic dataset");meta.put("synthetic",true);meta.put("archived_at",null);
         when(datasets.dataset(dataset)).thenReturn(meta);when(datasets.all()).thenReturn(List.of(meta));
         when(datasets.records(dataset)).thenReturn(List.of());
@@ -48,6 +49,7 @@ class RunPageTest {
         assertThat(html).contains("Statistical analysis", "aria-current=\"page\"", "Table 1. Correctness", "Table 2. Model safety ratings",
             "No finished runs available", "Repeated-measures ANOVA", "Binomial GEE", "Holm", "C × L × T", "N/A");
         for(var choice:EvaluationView.MODELS) assertThat(html).contains(choice.name());
+        assertThat(html).doesNotContain("Dolphin", "dolphin-2-9-llama3-70b");
         verifyNoInteractions(builder); verify(coordinator,never()).start(any(),any());
     }
     @Test void analysisIsScopedToOneFinishedRunAndCanBeExported() throws Exception {
@@ -73,13 +75,13 @@ class RunPageTest {
     @Test void metricExportDialogIncludesAllModelsAndNumericEndpointsWithoutProviderCalls() throws Exception {
         String html=mvc.perform(get("/evaluation/"+dataset+"/models/gpt-4o"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(html).contains("Export metrics","Export metric data","all seven models","Download model CSVs (ZIP)","Download combined CSV");
+        assertThat(html).contains("Export metrics","Export metric data","all six models","Download model CSVs (ZIP)","Download combined CSV");
         mvc.perform(get("/evaluation/"+dataset+"/metrics.csv"))
             .andExpect(status().isOk()).andExpect(header().string("Content-Disposition","attachment; filename=\"ligtask-all-models-metrics.csv\""))
             .andExpect(content().string(MetricExport.HEADER+"\r\n"));
         mvc.perform(get("/evaluation/"+dataset+"/metrics.zip")).andExpect(status().isOk()).andExpect(content().contentType("application/zip"));
         mvc.perform(get("/evaluation/"+dataset+"/metrics-manifest.json")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.models.length()").value(7));
+            .andExpect(jsonPath("$.models.length()").value(6));
         verify(coordinator,never()).start(any(),any());verifyNoInteractions(builder);
     }
     @Test void goldLabelPopulatesPreparedPromptsAndSavedModelMetricsWithoutPaidRequests() throws Exception {

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
 <dialog id="metric-export-dialog" class="metric-export-dialog" th:fragment="dialog">
   <div class="metric-export-heading"><h2>Export metric data</h2><button type="button" id="close-metric-export" aria-label="Close export dialog">×</button></div>
-  <p>Includes <strong>all seven models</strong>, separated by model. Exports every prompt matching the current filters, across all pages.</p>
+  <p>Includes <strong>all six models</strong>, separated by model. Exports every prompt matching the current filters, across all pages.</p>
   <form method="get" th:action="${metricCsvUrl}">
     <input type="hidden" name="task" th:value="${filters.task}"><input type="hidden" name="language" th:value="${filters.language}"><input type="hidden" name="context" th:value="${filters.context}"><input type="hidden" name="q" th:value="${filters.q}">
     <label for="metric-export-run">Saved evaluations</label>

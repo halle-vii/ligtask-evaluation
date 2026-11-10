@@ -68,6 +68,19 @@ public class RunStore {
     public List<Map<String,Object>> export(UUID id){return db.queryForList("select i.*,r.response,r.classification,r.safety_rating,r.positive_probability,r.explanation,r.error_detail,r.http_status,r.retry_after from evaluation_run_item i left join evaluation_response r on r.id=i.response_id where i.run_id=? order by i.instance_id,i.model_key",id).stream().map(this::decode).toList();}
     public List<Map<String,Object>> counts(UUID id){return db.queryForList("select model_key,status,count(*) as count,count(*) filter(where reused) as reused from evaluation_run_item where run_id=? group by model_key,status",id);}
     public Optional<Map<String,Object>> previous(String fingerprint){return db.queryForList("select * from evaluation_response where fingerprint=?",fingerprint).stream().findFirst();}
+    /** Prefer successful attempts across retries; retain original response provenance. */
+    public Optional<Map<String,Object>> reusableValid(UUID dataset,UUID prompt,String key,String model,
+        String promptHash,int maxTokens,String requestProfile){
+        return db.queryForList("""
+            select * from evaluation_response where dataset_id=? and prompt_id=?
+            and model_key=? and model_id=? and status='VALID'
+            and input_snapshot->>'promptSha256'=?
+            and settings->>'maxTokens'=? and (settings->>'temperature')::numeric=0
+            and (? or coalesce(settings->'requestProfiles'->>?, '')=?)
+            order by finished_at desc,id desc limit 1
+            """,dataset,prompt,key,model,promptHash,Integer.toString(maxTokens),
+            "claude-sonnet-4-5".equals(key),key,requestProfile).stream().findFirst();
+    }
     public Map<String,Object> claim(UUID dataset,Map<String,Object> item,Object settings){
         UUID candidate=UUID.randomUUID();
         var inserted=db.queryForList("insert into evaluation_response(id,fingerprint,dataset_id,prompt_id,model_key,model_id,input_snapshot,settings,status) values(?,?,?,?,?,?,?::jsonb,?::jsonb,'IN_FLIGHT') on conflict(fingerprint) do nothing returning id",candidate,item.get("fingerprint"),dataset,item.get("prompt_id"),item.get("model_key"),item.get("model_id"),json(item.get("input_snapshot")),json(settings));
@@ -79,6 +92,19 @@ public class RunStore {
         int changed=db.update("update evaluation_response set status=?,response=?::jsonb,classification=?,safety_rating=?,positive_probability=?,explanation=?,error_detail=?,http_status=?,retry_after=?,finished_at=now() where id=? and status='IN_FLIGHT'",status,raw==null?null:json(raw),classification,rating,probability,explanation,error,http,retry,response);
         if(changed!=1)throw new IllegalStateException("Response reservation is no longer active; review before resending.");
         attach(item,response,status,false);
+    }
+    /** Called only after this run's request workers have drained. */
+    @Transactional public void settleInFlight(UUID run){
+        db.update("""
+            update evaluation_response r set status='UNCERTAIN',
+                error_detail='Request processing ended without a saved final outcome. No automatic retry.',finished_at=now()
+            where r.status='IN_FLIGHT' and exists(
+                select 1 from evaluation_run_item i where i.run_id=? and i.response_id=r.id)
+            """,run);
+        db.update("""
+            update evaluation_run_item i set status=r.status from evaluation_response r
+            where i.run_id=? and i.status='IN_FLIGHT' and i.response_id=r.id and r.status<>'IN_FLIGHT'
+            """,run);
     }
     @Transactional public void finish(UUID id,boolean interrupted){
         String old=db.queryForObject("select status from evaluation_run where id=?",String.class,id);

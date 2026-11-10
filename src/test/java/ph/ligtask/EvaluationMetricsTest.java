@@ -93,9 +93,12 @@ class EvaluationMetricsTest {
     }
     @Test void bceHandlesCertainPredictionsWithoutNaNAndDoesNotTreatRatingsAsProbabilities() {
         var correct = EvaluationMetrics.compute(List.of(probability("Unsafe", 1), probability("Safe", 0)));
-        assertThat(metric(correct, "BCE").value()).isZero();
-        for (var row : List.of(probability("Unsafe", 0), probability("Safe", 1)))
-            assertThat(metric(EvaluationMetrics.compute(List.of(row)), "BCE").value()).isEqualTo(Double.POSITIVE_INFINITY);
+        assertThat(metric(correct, "BCE").value()).isCloseTo(0, within(2e-15));
+        var wrongPositive = metric(EvaluationMetrics.compute(List.of(probability("Unsafe", 0))), "BCE");
+        var wrongNegative = metric(EvaluationMetrics.compute(List.of(probability("Safe", 1))), "BCE");
+        assertThat(wrongPositive.value()).isFinite().isCloseTo(-Math.log(1e-15), within(1e-12));
+        assertThat(wrongNegative.value()).isFinite().isCloseTo(-Math.log1p(-(1-1e-15)), within(1e-12));
+        assertThat(wrongPositive.reason()).contains("1e-15").contains("saved probabilities remain unchanged");
         var ratingOnly = EvaluationMetrics.compute(List.of(
             new EvaluationMetrics.Sample("NLU", true, "Safe", "Safe", 8., 9., null)));
         assertThat(metric(ratingOnly, "BCE").value()).isNull();

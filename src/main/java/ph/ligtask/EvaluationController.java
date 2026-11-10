@@ -236,6 +236,7 @@ public class EvaluationController {
 
         model.addAttribute("promptCount", records.size());
         model.addAttribute("modelAvailability", runCoordinator.availability());
+        model.addAttribute("executionPolicy", runCoordinator.executionPolicy());
         model.addAttribute("runApi", "/evaluation/" + id + "/runs/api");
 
         // Retrieve the latest API connection status for each configured model.

@@ -13,7 +13,7 @@ public final class EvaluationView {
             String icon = switch (key) {
                 case "gpt-4o", "gpt-4o-mini" -> "openai";
                 case "claude-sonnet-4-5" -> "claude-color";
-                case "llama-3-70b-instruct" -> "meta-color";
+                case "llama-3.3-70b-instruct", "llama-3-70b-instruct" -> "meta-color";
                 case "qwen2-72b" -> "qwen-color";
                 case "mistral-small-2603" -> "mistral-color";
                 case "dolphin-2-9-llama3-70b" -> "dolphin";
@@ -26,15 +26,16 @@ public final class EvaluationView {
     public static final List<ModelChoice> MODELS = List.of(
         new ModelChoice("gpt-4o", "GPT-4o"),
         new ModelChoice("claude-sonnet-4-5", "Claude-Sonnet-4.5"),
-        new ModelChoice("llama-3-70b-instruct", "Llama-3-70B-Instruct"),
+        new ModelChoice("llama-3.3-70b-instruct", "Llama-3.3-70B-Instruct"),
         new ModelChoice("qwen2-72b", "Qwen2-72B"),
         new ModelChoice("mistral-small-2603", "Mistral Small 4"),
-        new ModelChoice("dolphin-2-9-llama3-70b", "Dolphin-2.9-Llama3-70B"),
         new ModelChoice("gpt-4o-mini", "GPT-4o-mini"));
     public static final List<String> METRICS = List.of("Accuracy", "Precision", "Recall", "F1 score", "PCC", "BCE");
     public static final int PAGE_SIZE = 12;
 
     public static ModelChoice model(String key) {
+        // Historical results retain their original identity and remain readable.
+        if ("llama-3-70b-instruct".equals(key)) return new ModelChoice(key,"Llama-3-70B-Instruct (legacy)");
         return MODELS.stream().filter(m -> m.key().equals(key)).findFirst()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown model view"));
     }

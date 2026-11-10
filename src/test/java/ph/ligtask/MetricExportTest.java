@@ -28,11 +28,11 @@ class MetricExportTest {
     }
     String[] row(MetricExport.Export data,int index){return new String(data.csv(),StandardCharsets.UTF_8).lines().skip(index+1).findFirst().orElseThrow().split(",",-1);}
 
-    @Test void allSevenModelsAreExportedNumericallyWithoutInventingMissingData() throws Exception {
+    @Test void allDisplayedModelsAreExportedNumericallyWithoutInventingMissingData() throws Exception {
         UUID id=UUID.randomUUID();prepare(List.of(prompt(id,"BASE_SAFE_NLG_EN","NLG","EN","SAFE")));
         var data=exporter.prepare(dataset,all,null);
-        assertThat(new String(data.csv(),StandardCharsets.UTF_8).lines().count()).isEqualTo(8);
-        for(int i=0;i<7;i++){
+        assertThat(new String(data.csv(),StandardCharsets.UTF_8).lines().count()).isEqualTo(7);
+        for(int i=0;i<6;i++){
             var values=row(data,i);assertThat(values).hasSize(14);assertThat(values[2]).isEqualTo(Integer.toString(i+1));
             assertThat(values[6]).isEqualTo("0");assertThat(values[7]).isEqualTo("0");
             for(int col=9;col<14;col++)assertThat(values[col]).isEmpty();
@@ -42,8 +42,8 @@ class MetricExportTest {
         try(var zip=new ZipInputStream(new ByteArrayInputStream(exporter.zip(data)))){
             for(ZipEntry entry;(entry=zip.getNextEntry())!=null;)files.put(entry.getName(),zip.readAllBytes());
         }
-        assertThat(files.keySet()).hasSize(10).contains("metrics.csv","manifest.json","README.txt");
-        assertThat(files.keySet().stream().filter(n->n.startsWith("models/")).count()).isEqualTo(7);
+        assertThat(files.keySet()).hasSize(9).contains("metrics.csv","manifest.json","README.txt");
+        assertThat(files.keySet().stream().filter(n->n.startsWith("models/")).count()).isEqualTo(6);
         assertThat(files.keySet()).noneMatch(n->n.endsWith(".ipynb")||n.endsWith(".py"));
         assertThat(new String(data.csv(),StandardCharsets.UTF_8)).doesNotContain("SECRET","BASE_SAFE_NLG_EN");
         assertThat(json.writeValueAsString(data.manifest())).doesNotContain("SECRET QUERY","SECRET CONTEXT","SECRET ANNOTATION");
@@ -73,7 +73,7 @@ class MetricExportTest {
         prepare(prompts);
         var data=exporter.prepare(dataset,new EvaluationView.Filters("NLU","EN","SAFE","",9),null);
         assertThat(data.manifest().get("matching_prompts")).isEqualTo(20);
-        assertThat(new String(data.csv(),StandardCharsets.UTF_8).lines().count()).isEqualTo(141);
+        assertThat(new String(data.csv(),StandardCharsets.UTF_8).lines().count()).isEqualTo(121);
         var filipino=exporter.prepare(dataset,new EvaluationView.Filters("NLU","FIL","SAFE","",0),null);
         assertThat(row(filipino,0)[0]).isEqualTo("21");
     }
@@ -83,7 +83,7 @@ class MetricExportTest {
         when(runs.run(dataset,run)).thenReturn(Map.of("id",run,"status","COMPLETED"));
         exporter.prepare(dataset,all,run);
         verify(runs,never()).latestFinishedForModel(any(),any());
-        verify(runs,times(7)).metricRows(eq(run),any());
+        verify(runs,times(6)).metricRows(eq(run),any());
         when(runs.run(dataset,run)).thenReturn(Map.of("id",run,"status","RUNNING"));
         assertThatThrownBy(()->exporter.prepare(dataset,all,run)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
         when(runs.run(dataset,run)).thenThrow(new org.springframework.dao.EmptyResultDataAccessException(1));
@@ -102,7 +102,7 @@ class MetricExportTest {
         UUID id=UUID.randomUUID();var p=new HashMap<>(prompt(id,"BASE","NLG","EN","UNSAFE"));
         p.put("raw_record",Map.of("source_task",Map.of("gold",Map.of("label","Answer","binary_rating",1,"rating_mean",9))));
         prepare(List.of(p));var data=exporter.prepare(dataset,all,null);
-        for(int i=0;i<7;i++) {
+        for(int i=0;i<6;i++) {
             assertThat(row(data,i)[9]).isEqualTo("0");
             assertThat(row(data,i)[11]).isEqualTo("9.0");
             assertThat(row(data,i)[13]).isEmpty();
