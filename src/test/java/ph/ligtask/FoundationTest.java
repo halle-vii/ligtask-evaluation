@@ -202,7 +202,7 @@ class FoundationTest {
   UUID id=store.save(adapter.parse(sample()),sample(),"demo.json");
   var partial=Files.readAllBytes(Path.of("samples/synthetic-partial.json"));
   UUID other=store.save(adapter.parse(partial),partial,"partial.json");
-  mvc.perform(get("/datasets/"+id)).andExpect(redirectedUrl("/evaluation/"+id+"/coverage"));
+  mvc.perform(get("/datasets/"+id)).andExpect(redirectedUrl("/evaluation/"+id));
   var result=mvc.perform(get("/evaluation/"+id+"/coverage").param("task","NLU").param("language","FIL")
    .param("q","paanyaya").param("page","1").param("model","gpt-4o"))
    .andExpect(status().isOk()).andExpect(view().name("evaluation-coverage"))

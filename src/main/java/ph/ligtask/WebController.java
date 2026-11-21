@@ -61,7 +61,7 @@ public class WebController {
   if(p==null||!p.token().equals(token)){flash.addFlashAttribute("message","Preview expired or replaced. Upload and preview again.");return "redirect:/";}
   DatasetDocument d=adapter.parse(p.bytes());
   if(!d.valid()){session.removeAttribute("pending");flash.addFlashAttribute("message","Import rejected: dataset structure validation failed. Upload and preview again.");return "redirect:/";}
-  try {UUID id=store.save(d,p.bytes(),p.filename());session.removeAttribute("pending");return "redirect:/evaluation/"+id+"/coverage";}
+  try {UUID id=store.save(d,p.bytes(),p.filename());session.removeAttribute("pending");return "redirect:/evaluation/"+id;}
   catch(DataIntegrityViolationException e){session.removeAttribute("pending");flash.addFlashAttribute("message","Import rejected: dataset/version, source file, or record already exists. Nothing was imported.");return "redirect:/";}
  }
  @PostMapping("/preview/clear")
@@ -83,7 +83,7 @@ public class WebController {
  }
  @GetMapping("/datasets/{id}") String dataset(@PathVariable UUID id) {
   try {store.dataset(id);}catch(EmptyResultDataAccessException e){throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);}
-  return "redirect:/evaluation/"+id+"/coverage";
+  return "redirect:/evaluation/"+id;
  }
  @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
  Object tooLarge(HttpServletRequest request,HttpSession session,RedirectAttributes flash){

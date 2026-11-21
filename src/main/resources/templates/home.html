@@ -14,7 +14,7 @@
   <div class="table-wrap" th:unless="${#lists.isEmpty(datasets)}"><table>
     <thead><tr><th>Dataset / version</th><th>Data origin</th><th>Records</th><th>Imported</th><th>Actions</th></tr></thead>
     <tbody><tr th:each="d:${datasets}" th:attr="data-version=${d.version}">
-      <td><a th:href="@{/evaluation/{id}/coverage(id=${d.id})}" th:text="${d.name}"></a><small th:text="${d.source_filename}"></small><small th:unless="${#strings.startsWith(d.version, 'sha256-')}" th:text="${d.version}"></small></td>
+      <td><a th:href="@{/evaluation/{id}(id=${d.id})}" th:text="${d.name}"></a><small th:text="${d.source_filename}"></small><small th:unless="${#strings.startsWith(d.version, 'sha256-')}" th:text="${d.version}"></small></td>
       <td th:text="${d.synthetic ? 'SYNTHETIC' : 'Source data (unverified)'}"></td><td th:text="${d.record_count}"></td><td th:text="${d.imported_at}"></td>
       <td><form class="remove-dataset-form" method="post" th:action="@{/datasets/{id}/archive(id=${d.id})}" th:attr="data-dataset-name=${d.name},data-source-file=${d.source_filename},data-record-count=${d.record_count}"><button type="submit" class="remove-dataset-button" th:aria-label="${'Remove ' + d.name}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Remove</button></form></td>
     </tr></tbody>
