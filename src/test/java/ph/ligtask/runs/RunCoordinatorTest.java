@@ -29,6 +29,14 @@ class RunCoordinatorTest {
         coordinator=new RunCoordinator(datasets,store,builder,evaluation,providers,json,mock(DataSource.class),false,1000){@Override protected void pause(){}};
     }
     RunCoordinator.Start plan(UUID token,boolean ack){return new RunCoordinator.Start(token,List.of("gpt-4o"),1,"",512,ack);}
+    @Test void importedCsvRunsCannotBeRetriedWithoutOriginalSnapshots(){
+        when(store.run(dataset,run)).thenReturn(Map.of("status","COMPLETED_WITH_ERRORS", "settings",json.createObjectNode().put("imported",true)));
+        assertThatThrownBy(()->coordinator.retryPlan(dataset,run)).hasMessageContaining("Imported CSV results cannot be retried");
+        assertThatThrownBy(()->coordinator.retry(dataset,run,new RunCoordinator.Retry(UUID.randomUUID(),true,false)))
+            .hasMessageContaining("original request settings");
+        verify(store,never()).items(any());verify(store,never()).createRetry(any(),any(),any(),any(),any(),any());
+        verifyNoInteractions(evaluation,builder);
+    }
     void execution(){
         when(store.begin(run)).thenReturn(true);when(store.run(dataset,run)).thenReturn(Map.of("settings",json.createObjectNode().put("maxTokens",512)));
         when(store.items(run)).thenReturn(List.of(Map.of("id",item,"prompt_id",prompt,"instance_id",input.instanceId(),"model_key","gpt-4o","fingerprint","fingerprint","input_snapshot",json.valueToTree(input),"status","PENDING")));

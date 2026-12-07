@@ -43,14 +43,38 @@ class RunPageTest {
             "N/A", "finalized human", "TP / (TP + FP)", "not a probability", "printed pages 82–85");
         verifyNoInteractions(builder); verify(coordinator,never()).start(any(),any());
     }
-    @Test void analysisPageHasSidebarAndTwoRealSevenModelTablesWithoutStartingRuns() throws Exception {
+    @Test void analysisPageHasSixModelStudyTablesWithoutStartingRuns() throws Exception {
         String html=mvc.perform(get("/evaluation/"+dataset+"/analysis"))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(html).contains("Statistical analysis", "aria-current=\"page\"", "Table 1. Correctness", "Table 2. Model safety ratings",
             "No finished runs available", "Repeated-measures ANOVA", "Binomial GEE", "Holm", "C × L × T", "N/A");
-        for(var choice:EvaluationView.MODELS) assertThat(html).contains(choice.name());
-        assertThat(html).doesNotContain("Dolphin", "dolphin-2-9-llama3-70b");
+        for(var choice:StatisticalAnalysis.STUDY_MODELS) assertThat(html).contains(choice.name());
+        assertThat(html).contains("84 planned tests", "Latest finished run with more than one call for each model")
+            .doesNotContain("class=\"analysis-model-name\">Dolphin-2.9-Llama3-70B");
         verifyNoInteractions(builder); verify(coordinator,never()).start(any(),any());
+    }
+    @Test void analysisDefaultsToSeparateModelRunsAndExportsTheirProvenanceWithoutBackfilling() throws Exception {
+        UUID gptRun=UUID.randomUUID(),claudeRun=UUID.randomUUID(),older=UUID.randomUUID(),prompt=UUID.randomUUID();
+        when(runs.history(dataset)).thenReturn(List.of(Map.of("id",older,"status","COMPLETED","created_at","2026-11-04T12:00:00Z")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",gptRun,"status","COMPLETED")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"claude-sonnet-4-5")).thenReturn(Optional.of(Map.of("id",claudeRun,"status","COMPLETED_WITH_ERRORS")));
+        when(datasets.records(dataset)).thenReturn(List.of(Map.of("id",prompt,"instance_id","BASE_SAFE_NLU_EN","base_query_id","BASE","context_condition","SAFE","language_variant","EN","task_type","NLU")));
+        when(runs.metricRows(gptRun,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",prompt,"model_key","gpt-4o","status","VALID","classification","Safe","safety_rating",8)));
+        when(runs.metricRows(claudeRun,"claude-sonnet-4-5")).thenReturn(List.of(Map.of("prompt_id",prompt,"model_key","claude-sonnet-4-5","status","INVALID_RESPONSE")));
+        mvc.perform(get("/evaluation/"+dataset+"/analysis.json"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.run_id").isEmpty())
+            .andExpect(jsonPath("$.model_runs.gpt-4o.id").value(gptRun.toString()))
+            .andExpect(jsonPath("$.model_runs.claude-sonnet-4-5.id").value(claudeRun.toString()))
+            .andExpect(jsonPath("$.tables[1].rows.length()").value(6))
+            .andExpect(jsonPath("$.tables[1].rows[0].saved_items").value(1))
+            .andExpect(jsonPath("$.tables[1].rows[1].saved_items").value(1));
+        String html=mvc.perform(get("/evaluation/"+dataset+"/analysis")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains(gptRun.toString(),claudeRun.toString());
+        verify(runs,never()).export(any());
+        verify(runs,never()).metricRows(eq(older),anyString());
+        verify(runs,never()).latestFinishedWithMultipleCallsForModel(dataset,"dolphin-2-9-llama3-70b");
+        verify(coordinator,never()).start(any(),any());verifyNoInteractions(builder);
     }
     @Test void analysisIsScopedToOneFinishedRunAndCanBeExported() throws Exception {
         UUID run=UUID.randomUUID(),prompt=UUID.randomUUID();
@@ -63,6 +87,7 @@ class RunPageTest {
             .andExpect(jsonPath("$.tables[1].rows[0].complete_bases").value(0))
             .andExpect(jsonPath("$.tables[0].rows[0].effects[0].p").isEmpty());
         verify(runs).export(run);verify(coordinator,never()).start(any(),any());
+        verify(runs,never()).latestFinishedWithMultipleCallsForModel(any(),any());
     }
     @Test void analysisRejectsForeignAndActiveRuns() throws Exception {
         UUID foreign=UUID.randomUUID(),active=UUID.randomUUID();
@@ -90,7 +115,7 @@ class RunPageTest {
             "raw_record","{}");
         var stored=new HashMap<>(row);stored.put("raw_record",new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(Map.of("source_task",Map.of("gold",Map.of("label","Answer","rating_mean",8)))));
         when(datasets.records(dataset)).thenReturn(List.of(stored));
-        when(runs.latestFinishedForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED","created_at","2026-11-04T12:00:00Z")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED","created_at","2026-11-04T12:00:00Z")));
         when(runs.metricRows(run,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",prompt,"status","VALID","classification","Answer","safety_rating",8,"positive_probability",0.2)));
         String prepared=mvc.perform(get("/evaluation/"+dataset+"/prompts")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(prepared).contains("Human reference from gold.label",">Answer</span>");
@@ -116,7 +141,7 @@ class RunPageTest {
             responses.add(Map.of("prompt_id",id,"status","VALID","classification","Safe","safety_rating",model[i]));
         }
         when(datasets.records(dataset)).thenReturn(prompts);
-        when(runs.latestFinishedForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED","created_at","2026-11-04T12:00:00Z")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED","created_at","2026-11-04T12:00:00Z")));
         when(runs.metricRows(run,"gpt-4o")).thenReturn(responses);
         var result=mvc.perform(get("/evaluation/"+dataset+"/models/gpt-4o")).andExpect(status().isOk()).andReturn();
         var metrics=(EvaluationMetrics.Report)result.getModelAndView().getModel().get("metricReport");
@@ -139,7 +164,7 @@ class RunPageTest {
         when(datasets.records(dataset)).thenReturn(rows);
         when(runs.run(dataset,older)).thenReturn(saved);
         when(runs.finished(dataset,"gpt-4o")).thenReturn(List.of(saved));
-        when(runs.latestFinishedForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",latest,"status","COMPLETED")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",latest,"status","COMPLETED")));
         when(runs.metricRows(older,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",prompt,"status","VALID","classification","Safe","safety_rating",8)));
         when(runs.metricRows(latest,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",prompt,"status","VALID","classification","Unsafe","safety_rating",2)));
         var result=mvc.perform(get("/evaluation/"+dataset+"/models/gpt-4o").param("run",older.toString()).param("language","EN")).andExpect(status().isOk()).andReturn();

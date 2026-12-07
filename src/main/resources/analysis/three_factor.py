@@ -19,7 +19,7 @@ import statsmodels
 import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
 
-VERSION = "three-factor-v1"
+VERSION = "three-factor-v3-mauchly-six-models"
 MIN_BASES = 30  # Conservative application readiness rule, not a power calculation.
 LEVELS = [("SAFE", "UNSAFE"), ("EN", "FIL"), ("NLU", "NLR", "NLG")]
 CELLS = list(itertools.product(*LEVELS))
@@ -97,13 +97,29 @@ def rating_effects(y):
         covariance = np.atleast_2d(np.cov(z, rowvar=False, ddof=1))
         epsilon = float(np.trace(covariance) ** 2 / (q * np.sum(covariance ** 2)))
         epsilon = float(np.clip(epsilon, 1 / q, 1))
+        # Mauchly's W and its conventional chi-square approximation are
+        # effect-specific. A one-dimensional contrast has no sphericity test.
+        mauchly = {"mauchly_w": None, "mauchly_statistic": None,
+                   "mauchly_df": None, "mauchly_p": None}
+        if q > 1:
+            sign, logdet = np.linalg.slogdet(covariance)
+            if sign > 0:
+                log_w = float(logdet - q * math.log(float(np.trace(covariance)) / q))
+                log_w = min(log_w, 0.0)
+                w = float(math.exp(log_w))
+                correction = 1 - (2 * q * q + q + 2) / (6 * q * (n - 1))
+                statistic = float(-((n - 1) * correction) * log_w)
+                mauchly_df = q * (q + 1) // 2 - 1
+                mauchly = {"mauchly_w": w, "mauchly_statistic": statistic,
+                           "mauchly_df": mauchly_df,
+                           "mauchly_p": float(stats.chi2.sf(statistic, mauchly_df))}
         f = ss * (n - 1) / error
         df1, df2 = q * epsilon, q * (n - 1) * epsilon
         p = float(stats.f.sf(f, df1, df2))
         # Diagnostic only: never use Shapiro as an automatic method-selection gate.
         normality = [float(stats.shapiro(residual[:, j]).pvalue) for j in range(q)
                      if np.ptp(residual[:, j]) > 1e-12]
-        effects.append({"name": name, "p": p, "adjusted_p": None,
+        effects.append({"name": name, "p": p, "adjusted_p": None, **mauchly,
                         "statistic": f, "df": df1, "df_error": df2,
                         "epsilon": epsilon, "partial_eta_squared": ss / (ss + error),
                         "residual_shapiro_min_p": min(normality) if normality else None,
@@ -151,11 +167,11 @@ def correctness_effects(bases, y):
 
 def analyze(payload):
     models = payload["models"]
-    if len(models) != 7 or len({m["key"] for m in models}) != 7:
-        raise ValueError("The analysis plan requires the seven distinct study models.")
+    if len(models) != 6 or len({m["key"] for m in models}) != 6:
+        raise ValueError("The analysis plan requires the six distinct study models (Dolphin omitted).")
     rows = payload["rows"]
     report = {"version": VERSION, "minimum_bases": MIN_BASES, "alpha": .05,
-              "correction": "Holm across 98 planned effect tests; unavailable tests retained with p=1",
+              "correction": "Holm across 84 planned effect tests; unavailable tests retained with p=1",
               "libraries": {"numpy": np.__version__, "scipy": scipy.__version__,
                             "statsmodels": statsmodels.__version__}, "tables": []}
     for outcome, title, method in [

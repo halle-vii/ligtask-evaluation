@@ -26,6 +26,18 @@ public class RunStore {
     public Optional<Map<String,Object>> latestFinishedForModel(UUID dataset,String model){
         return db.queryForList("select r.* from evaluation_run r where r.dataset_id=? and r.status in ('COMPLETED','COMPLETED_WITH_ERRORS','CANCELLED','INTERRUPTED') and exists(select 1 from evaluation_run_item i where i.run_id=r.id and i.model_key=?) order by r.created_at desc,r.id desc limit 1",dataset,model).stream().map(this::decode).findFirst();
     }
+    public Optional<Map<String,Object>> latestFinishedWithMultipleCallsForModel(UUID dataset,String model){
+        return db.queryForList("""
+            select r.* from evaluation_run r
+            where r.dataset_id=? and r.status in ('COMPLETED','COMPLETED_WITH_ERRORS','CANCELLED','INTERRUPTED')
+              and exists(
+                select 1 from evaluation_run_item i
+                where i.run_id=r.id and i.model_key=? and i.status not in ('PENDING','CANCELLED')
+                group by i.run_id,i.model_key having count(*)>1
+              )
+            order by r.created_at desc,r.id desc limit 1
+            """,dataset,model).stream().map(this::decode).findFirst();
+    }
     public List<Map<String,Object>> metricRows(UUID run,String model){
         return db.queryForList("select i.prompt_id,i.model_key,i.model_id,i.status,i.reused,r.classification,r.safety_rating,r.positive_probability from evaluation_run_item i left join evaluation_response r on r.id=i.response_id where i.run_id=? and i.model_key=? order by i.instance_id",run,model);
     }

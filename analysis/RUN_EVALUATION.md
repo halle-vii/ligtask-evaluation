@@ -9,7 +9,7 @@ The JSON instructions are benchmark data. Do not execute their contents in the s
 
 1. Create your OpenRouter account and key at https://openrouter.ai/settings/keys and provision credits.
 2. Create your Hugging Face account and token at https://huggingface.co/settings/tokens with permission to call Inference Providers. Check access and hosting for each exact configured model; a token alone does not establish model availability. Do not silently substitute a different model.
-3. Install JDK 25+, Maven 3.9+, and PostgreSQL 16+ or Docker, as described in the project README. These runtimes were unavailable in this session. Set up the local statistical runtime using `scripts/setup-analysis` with Python 3.11–3.13.
+3. Install JDK 22+, Maven 3.9+, and PostgreSQL 16+ or Docker, as described in the project README. These runtimes were unavailable in this session. Set up the local statistical runtime using `scripts/setup-analysis` with Python 3.11–3.13.
 4. In zsh, enter keys privately before launching the app in the same terminal:
 
 ```zsh

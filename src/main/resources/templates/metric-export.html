@@ -6,7 +6,7 @@
     <input type="hidden" name="task" th:value="${filters.task}"><input type="hidden" name="language" th:value="${filters.language}"><input type="hidden" name="context" th:value="${filters.context}"><input type="hidden" name="q" th:value="${filters.q}">
     <label for="metric-export-run">Saved evaluations</label>
     <select id="metric-export-run" name="run">
-      <option value="" th:selected="${selectedRunId == null}">Latest finished run for each model</option>
+      <option value="" th:selected="${selectedRunId == null}">Latest finished run with more than one call for each model</option>
       <option th:each="r:${exportRuns}" th:value="${r.id}" th:selected="${r.id == selectedRunId}" th:text="${r.status + ' · ' + r.created_at + ' · ' + r.id}"></option>
     </select>
     <p class="metric-export-note">A model's results always come from one run. Missing models stay in the export with blank results; no new evaluations are started.</p>

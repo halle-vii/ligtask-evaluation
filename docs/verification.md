@@ -1,8 +1,10 @@
-# Final handoff verification — 2026-10-18
+# Historical handoff verification — 2026-10-18
+
+This record documents the application state on this date. The Runs and model counts below are historical; see [current run behavior](runs.md) for the implementation now in the repository.
 
 - Final Maven `verify` passed: **29 tests**, zero failures/errors/skips (22 PostgreSQL/MVC, 7 importer/structure tests).
 - Browser verification throughout this session covered strict upload errors in a modal, preview confirmation placement and back-to-top behavior, single-row coverage information with expandable panels, all seven model links/logos and sidebar collapse, Runs tabs/input previews, and request counts (8,400 for 1,200 prompts × seven models).
-- Runs remains UI-only with Start run disabled; no provider integrations, secrets, real execution or fabricated results are included. See `docs/llm-handoff.md`.
+- At that time, Runs was UI-only with Start run disabled; no provider integrations, secrets, real execution or fabricated results were included. The current run implementation is documented in [runs.md](runs.md).
 - The repository excludes `.local/`, `.tools/`, build output and `.env`. The real research JSON and manuscript are not included in this change. Imported datasets remain in local PostgreSQL; Git does not distribute them.
 
 ---
@@ -12,7 +14,7 @@
 - Maven `verify`: 27 tests passed (20 PostgreSQL/MVC, 7 import/structure tests), zero failures/errors/skips. Runs tests verify actual dataset counts, dataset switching, shared navigation, source-gold exclusion, disabled execution, missing-dataset 404s and no execution POST route.
 - Chrome with the user's 1,200-prompt dataset: selecting all seven models shows 8,400 planned requests; deselecting one shows 7,200. Start run stays disabled. Input selector swaps visible previews; Progress and Saved runs tabs show honest empty states and navigate back to setup.
 - Compacted the summary layout and rebuilt successfully. No live model calls, new runs, or model responses were created. Existing imported datasets were retained.
-- Screenshots: `.local/runs-setup.png`, `.local/runs-progress.png`, `.local/runs-history.png`. Integration scope and one-response policy are documented in `docs/llm-handoff.md`.
+- Screenshots: `.local/runs-setup.png`, `.local/runs-progress.png`, `.local/runs-history.png`. The current one-response policy is documented in [runs.md](runs.md).
 
 ---
 

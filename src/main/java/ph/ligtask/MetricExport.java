@@ -57,7 +57,7 @@ public class MetricExport {
         manifest.put("label_rating_validation","Classification and safety rating are accepted independently; disagreement alone does not invalidate a response.");
         manifest.put("dataset_id",dataset.toString());manifest.put("dataset_version",metadata.get("version"));
         manifest.put("synthetic",metadata.get("synthetic"));
-        manifest.put("selection",override==null?"Latest finished run separately for each model; never pool runs within a model.":"One explicitly selected finished run for all models.");
+        manifest.put("selection",override==null?"Latest finished run with more than one attempted call separately for each model; never pool runs within a model.":"One explicitly selected finished run for all models.");
         manifest.put("filters",Map.of("task",filters.task(),"language",filters.language(),"context",filters.context(),"search",filters.q()));
         manifest.put("matching_prompts",matching.size());manifest.put("dataset_prompts",all.size());
         manifest.put("missing_values","Empty CSV fields are missing, never zero. All currently displayed models are included, even without saved responses.");
@@ -79,7 +79,7 @@ public class MetricExport {
         var combined=new StringBuilder(HEADER+"\r\n");
         for(int index=0;index<EvaluationView.MODELS.size();index++){
             var model=EvaluationView.MODELS.get(index);int code=index+1;
-            var selectedRun=override!=null?Optional.of(fixedRun):runs.latestFinishedForModel(dataset,model.key());
+            var selectedRun=override!=null?Optional.of(fixedRun):runs.latestFinishedWithMultipleCallsForModel(dataset,model.key());
             var saved=new HashMap<Object,Map<String,Object>>();
             if(selectedRun.isPresent()) for(var r:runs.metricRows((UUID)selectedRun.get().get("id"),model.key())){
                 if(saved.put(r.get("prompt_id"),r)!=null) throw new IllegalStateException("Duplicate prompt/model evaluation in one run.");

@@ -22,7 +22,7 @@
   <details class="removed-datasets" th:unless="${#lists.isEmpty(archivedDatasets)}">
     <summary>Removed datasets (<span th:text="${#lists.size(archivedDatasets)}"></span>)</summary>
     <div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Records</th><th>Removed</th><th>Actions</th></tr></thead><tbody>
-      <tr th:each="d:${archivedDatasets}"><td><span th:text="${d.name}"></span><small th:text="${d.source_filename}"></small></td><td th:text="${d.record_count}"></td><td th:text="${d.archived_at}"></td><td><form class="restore-dataset-form" method="post" th:action="@{/datasets/{id}/restore(id=${d.id})}"><button type="submit" class="restore-dataset-button" th:aria-label="${'Restore ' + d.name}">Restore</button></form></td></tr>
+      <tr th:each="d:${archivedDatasets}"><td><span th:text="${d.name}"></span><small th:text="${d.source_filename}"></small></td><td th:text="${d.record_count}"></td><td th:text="${d.archived_at}"></td><td class="removed-dataset-actions"><form class="restore-dataset-form" method="post" th:action="@{/datasets/{id}/restore(id=${d.id})}"><button type="submit" class="restore-dataset-button" th:aria-label="${'Restore ' + d.name}">Restore</button></form><form class="permanent-delete-form" method="post" th:action="@{/datasets/{id}/delete-permanently(id=${d.id})}" th:attr="data-dataset-name=${d.name},data-source-file=${d.source_filename},data-record-count=${d.record_count}"><button type="submit" class="permanent-delete-button" th:aria-label="${'Permanently delete ' + d.name}">Delete permanently</button></form></td></tr>
     </tbody></table></div>
   </details>
 </section>
@@ -31,5 +31,11 @@
   <p id="remove-dataset-name" class="removal-dataset-name"></p><p id="remove-dataset-source" class="muted"></p>
   <p id="remove-dataset-description">This removes the dataset from the active list. Its prompts and any linked API results are retained. You can restore it later under Removed datasets.</p>
   <div class="modal-actions removal-actions"><button type="button" class="cancel-removal" data-cancel-remove>Cancel</button><button id="confirm-remove-dataset" type="button" class="confirm-removal">Remove dataset</button></div>
+</dialog>
+<dialog id="permanent-delete-dialog" class="upload-error-modal" aria-labelledby="permanent-delete-title" aria-describedby="permanent-delete-description">
+  <div class="modal-heading"><h2 id="permanent-delete-title">Delete permanently?</h2><button type="button" class="modal-close" data-cancel-permanent-delete aria-label="Cancel permanent deletion">×</button></div>
+  <p id="permanent-delete-name" class="removal-dataset-name"></p><p id="permanent-delete-source" class="muted"></p>
+  <p id="permanent-delete-description">This permanently deletes the dataset, its prompts, saved model responses, and evaluation history. This cannot be undone.</p>
+  <div class="modal-actions removal-actions"><button type="button" class="cancel-removal" data-cancel-permanent-delete>Cancel</button><button id="confirm-permanent-delete" type="button" class="confirm-permanent-delete">Delete permanently</button></div>
 </dialog>
 <script src="/upload.js" defer></script></main></body></html>

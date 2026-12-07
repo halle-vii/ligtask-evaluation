@@ -117,4 +117,27 @@
     confirmRemoval.disabled = true;
     removalForm.submit();
   });
+
+  const permanentDeleteDialog = document.getElementById('permanent-delete-dialog');
+  const confirmPermanentDelete = document.getElementById('confirm-permanent-delete');
+  let permanentDeleteForm = null;
+  document.querySelectorAll('.permanent-delete-form').forEach(target => {
+    target.addEventListener('submit', event => {
+      event.preventDefault();
+      permanentDeleteForm = target;
+      document.getElementById('permanent-delete-name').textContent = target.dataset.datasetName;
+      document.getElementById('permanent-delete-source').textContent = `${target.dataset.sourceFile} · ${target.dataset.recordCount} prompts`;
+      confirmPermanentDelete.disabled = false;
+      permanentDeleteDialog.showModal();
+    });
+  });
+  permanentDeleteDialog.querySelectorAll('[data-cancel-permanent-delete]').forEach(button => {
+    button.addEventListener('click', () => permanentDeleteDialog.close());
+  });
+  permanentDeleteDialog.addEventListener('close', () => { permanentDeleteForm = null; });
+  confirmPermanentDelete.addEventListener('click', () => {
+    if (!permanentDeleteForm || confirmPermanentDelete.disabled) return;
+    confirmPermanentDelete.disabled = true;
+    permanentDeleteForm.submit();
+  });
 })();

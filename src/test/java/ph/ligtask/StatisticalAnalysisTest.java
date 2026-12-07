@@ -19,7 +19,7 @@ class StatisticalAnalysisTest {
         var tree = new ObjectMapper().valueToTree(result);
         assertThat(tree.path("tables").get(0).path("rows").size()).isEqualTo(6);
         assertThat(tree.path("tables").toString()).doesNotContain("dolphin");
-        assertThat(tree.path("correction").asText()).contains("98 planned");
+        assertThat(tree.path("correction").asText()).contains("84 planned");
         assertThat(tree.path("tables").get(0).path("rows").get(0).path("reason").asText()).contains("gold.label");
         assertThat(tree.path("tables").get(1).path("rows").get(0).path("reason").asText()).contains("0 available");
         assertThat(tree.path("tables").get(1).path("rows").get(0).path("effects").get(0).path("display").asText()).isEqualTo("N/A");

@@ -10,10 +10,13 @@ import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-/** Reads exactly one saved run. No provider access and no inferred human labels. */
+/** Reads one saved run per model. No provider access and no inferred human labels. */
 @Service
 public class StatisticalAnalysis {
     public static final List<String> EFFECTS = List.of("Context", "Language", "Task", "C × L", "C × T", "L × T", "C × L × T");
+    // Analyze the six-model study without the retired Dolphin model.
+    public static final List<EvaluationView.ModelChoice> STUDY_MODELS = EvaluationView.MODELS.stream()
+        .filter(m -> !m.key().equals("dolphin-2-9-llama3-70b")).toList();
     private final ObjectMapper json;
     private final String python;
 
@@ -40,7 +43,7 @@ public class StatisticalAnalysis {
             rows.add(row);
         }
         Map<String, Object> report;
-        boolean enough = EvaluationView.MODELS.stream().anyMatch(m -> completeBases(rows, m.key(),false) >= 30 || completeBases(rows,m.key(),true) >= 30);
+        boolean enough = STUDY_MODELS.stream().anyMatch(m -> completeBases(rows, m.key(),false) >= 30 || completeBases(rows,m.key(),true) >= 30);
         if (enough) {
             try { report = calculate(rows); }
             catch (IOException | IllegalStateException e) {
@@ -52,12 +55,6 @@ public class StatisticalAnalysis {
         report.put("generated_label", java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Manila"))
             .format(java.time.format.DateTimeFormatter.ofPattern("MMM d, uuuu, h:mm a", Locale.ENGLISH)) + " (Asia/Manila)");
         report.put("reference_status", "Human classifications use the confirmed task gold.label mapping. Human means from gold.rating_mean supply PCC separately; these tables analyze correctness and model ratings.");
-        // Presentation changes must not alter the original 98-test correction family.
-        var visible=EvaluationView.MODELS.stream().map(EvaluationView.ModelChoice::key).collect(java.util.stream.Collectors.toSet());
-        for(var table:(List<Map<String,Object>>)report.get("tables")){
-            var modelRows=(List<Map<String,Object>>)table.get("rows");
-            table.put("rows",modelRows.stream().filter(row->visible.contains(row.get("key"))).toList());
-        }
         decorate(report);
         return report;
     }
@@ -93,10 +90,7 @@ public class StatisticalAnalysis {
                 Files.copy(resource, script);
             }
             process = new ProcessBuilder(python, script.toString()).redirectOutput(output.toFile()).redirectError(errors.toFile()).start();
-            var models = new ArrayList<>(EvaluationView.MODELS.stream().map(m -> Map.of("key", m.key(), "name", m.name())).toList());
-            // Retain the original planned study family internally; omit the retired
-            // model from website tables after computing the unchanged correction.
-            models.add(Map.of("key","dolphin-2-9-llama3-70b","name","Dolphin-2.9-Llama3-70B"));
+            var models = STUDY_MODELS.stream().map(m -> Map.of("key", m.key(), "name", m.name())).toList();
             try (var stdin = process.getOutputStream()) { json.writeValue(stdin, Map.of("models", models, "rows", rows)); }
             if (!process.waitFor(45, TimeUnit.SECONDS)) throw new IOException("Analysis timed out");
             if (process.exitValue() != 0 || Files.size(output) > 2_000_000) throw new IOException("Analysis failed");
@@ -116,8 +110,8 @@ public class StatisticalAnalysis {
 
     private Map<String, Object> pending(List<Map<String, Object>> rows, String runtimeError) {
         var report = new LinkedHashMap<String, Object>();
-        report.put("version", "three-factor-v1"); report.put("minimum_bases", 30); report.put("alpha", .05);
-        report.put("correction", "Holm across 98 planned effect tests; unavailable tests retained with p=1");
+        report.put("version", "three-factor-v3-mauchly-six-models"); report.put("minimum_bases", 30); report.put("alpha", .05);
+        report.put("correction", "Holm across 84 planned effect tests; unavailable tests retained with p=1");
         var tables = new ArrayList<Map<String, Object>>();
         for (String outcome : List.of("correctness", "ratings")) {
             var table = new LinkedHashMap<String, Object>();
@@ -125,12 +119,12 @@ public class StatisticalAnalysis {
             table.put("key", outcome); table.put("title", correctness ? "Correctness" : "Model safety ratings");
             table.put("method", correctness ? "Binomial GEE · bias-reduced cluster covariance · Wald χ²" : "Repeated-measures ANOVA · Greenhouse–Geisser correction · F");
             var modelRows = new ArrayList<Map<String, Object>>();
-            for (var model : EvaluationView.MODELS) {
+            for (var model : STUDY_MODELS) {
                 var selected = rows.stream().filter(r -> model.key().equals(r.get("model"))).toList();
                 int complete = completeBases(rows, model.key(),correctness);
                 String reason = selected.isEmpty() ? "No responses for this model in the selected run."
                     : correctness && selected.stream().noneMatch(r->r.get("human_label")!=null) ? "No recognized gold.label human references for these prompts."
-                    : !runtimeError.isEmpty() ? runtimeError
+                    : complete >= 30 && !runtimeError.isEmpty() ? runtimeError + " Run sh scripts/setup-analysis on the computer hosting the application, then restart it."
                     : "Needs 30 complete base queries; " + complete + " available. Each needs all 12 conditions.";
                 var row = new LinkedHashMap<String, Object>();
                 row.put("key", model.key()); row.put("name", model.name()); row.put("complete_bases", complete);
@@ -157,7 +151,7 @@ public class StatisticalAnalysis {
                     Double p = e.get("adjusted_p") instanceof Number n ? n.doubleValue() : null;
                     e.put("display", p == null ? "N/A" : p < .001 ? "< .001" : String.format(Locale.ROOT, "%.3f", p));
                     e.put("significant", p != null && p < .05);
-                    for (String optional : List.of("statistic", "df", "df_error", "epsilon", "partial_eta_squared", "residual_shapiro_min_p"))
+                    for (String optional : List.of("statistic", "df", "df_error", "epsilon", "mauchly_w", "mauchly_statistic", "mauchly_df", "mauchly_p", "partial_eta_squared", "residual_shapiro_min_p"))
                         e.putIfAbsent(optional, null);
                 }
             }

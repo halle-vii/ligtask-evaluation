@@ -81,6 +81,12 @@ public class WebController {
   flash.addFlashAttribute("notice","Dataset restored. Existing records are ready to reuse.");
   return "redirect:/";
  }
+ @PostMapping("/datasets/{id}/delete-permanently")
+ String deletePermanently(@PathVariable UUID id,RedirectAttributes flash){
+  if(!store.permanentlyDelete(id))throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND);
+  flash.addFlashAttribute("notice","Dataset and all stored prompts, results, and evaluation history were permanently deleted.");
+  return "redirect:/";
+ }
  @GetMapping("/datasets/{id}") String dataset(@PathVariable UUID id) {
   try {store.dataset(id);}catch(EmptyResultDataAccessException e){throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);}
   return "redirect:/evaluation/"+id;

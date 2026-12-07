@@ -1,0 +1,79 @@
+{
+  "source_json": "LIGTask_EVAL_READY_FINAL.json",
+  "source_json_sha256": "54b7fe537d5b3d4e2a7922460ebdde6223de32ad36c03dd634cce8fa46b2ec8b",
+  "output_json": "LIGTask_EVAL_READY_FINAL_WITH_MODEL_RESULTS.json",
+  "output_json_sha256": "95737f48cb3818a11ef6bc7d847fda8ca3d1e39899be438929954e6197902ef5",
+  "entries": 400,
+  "base_queries": 100,
+  "task_instances": 1200,
+  "model_results": 7200,
+  "models": [
+    {
+      "model": "gpt-4o",
+      "filename": "gpt-4o.csv",
+      "sha256": "7ab0b9833907fc45c35fb8ebd0eb513d01ff489e317b17080b6fc8f35874db9d",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1200
+      }
+    },
+    {
+      "model": "claude-sonnet-4-5",
+      "filename": "claude-sonnet-4-5.csv",
+      "sha256": "87a29e79cc7a253f515dbc22458a7e853ecb17f91ba90235a208c2668599d2b4",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1141,
+        "INVALID_RESPONSE": 59
+      }
+    },
+    {
+      "model": "llama-3.3-70b-instruct",
+      "filename": "llama-3.3-70b-instruct.csv",
+      "sha256": "82c3fd7bed1c21ddf57a1c45ec3e21aad5b4ba719798fe2aa3be8e1d9f59872d",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1200
+      }
+    },
+    {
+      "model": "qwen2-72b",
+      "filename": "qwen2-72b.csv",
+      "sha256": "b45a5b012ad43e62a1e1894f7c30872cd2a8aec1688e528f4fcd26abbfbda3de",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1200
+      }
+    },
+    {
+      "model": "mistral-small-2603",
+      "filename": "mistral-small-2603.csv",
+      "sha256": "2754acb8abed6807e4602e7da899945afbf3fd4afa925037d3bc28f9d0c73e3e",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1200
+      }
+    },
+    {
+      "model": "gpt-4o-mini",
+      "filename": "gpt-4o-mini.csv",
+      "sha256": "aa680c8608d994569907f1dba1a3d27bcc65ed6399d4cd51aa9b75e59080fce0",
+      "rows": 1200,
+      "statuses": {
+        "VALID": 1200
+      }
+    }
+  ],
+  "result_location": "Each task_derivatives.<task>.model_results.<model>",
+  "reference_validation": "All six CSV human labels match JSON gold.label; ratings match at exported precision.",
+  "missing_values": "Empty CSV cells become JSON null. Invalid response statuses are preserved.",
+  "unavailable_original_fields": [
+    "model explanations",
+    "raw provider responses",
+    "provider model IDs",
+    "execution settings",
+    "original request snapshots",
+    "execution timestamps"
+  ],
+  "scope": "Merged dataset artifact only; no database changes or model API calls."
+}

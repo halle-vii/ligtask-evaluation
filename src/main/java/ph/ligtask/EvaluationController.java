@@ -153,21 +153,37 @@ public class EvaluationController {
         setup(id, filters, model, "analysis", null);
         var history = runStore.history(id);
         var finished = history.stream().filter(r -> !List.of("QUEUED", "RUNNING", "CANCEL_REQUESTED").contains(r.get("status"))).toList();
-        UUID selected = run != null ? run : finished.isEmpty() ? null : (UUID) finished.get(0).get("id");
-        List<Map<String, Object>> responses = List.of();
+        UUID selected = run;
+        var responses = new ArrayList<Map<String, Object>>();
+        var modelRuns = new LinkedHashMap<String, Object>();
         Map<String, Object> selectedRun = null;
         if (selected != null) {
             try { selectedRun = runStore.run(id, selected); }
             catch (EmptyResultDataAccessException e) { throw new ResponseStatusException(HttpStatus.NOT_FOUND); }
             if (List.of("QUEUED", "RUNNING", "CANCEL_REQUESTED").contains(selectedRun.get("status")))
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Wait for this run to finish before analyzing it.");
-            responses = runStore.export(selected);
+            responses.addAll(runStore.export(selected));
+        }
+        for (var choice : StatisticalAnalysis.STUDY_MODELS) {
+            Map<String, Object> source = selectedRun != null ? selectedRun
+                : runStore.latestFinishedWithMultipleCallsForModel(id, choice.key()).orElse(null);
+            if (source == null) {
+                modelRuns.put(choice.key(), null);
+                continue;
+            }
+            var provenance = new LinkedHashMap<String, Object>();
+            for (String key : List.of("id", "status", "created_at", "settings", "plan_hash"))
+                provenance.put(key, source.get(key));
+            modelRuns.put(choice.key(), provenance);
+            if (selected == null) responses.addAll(runStore.metricRows((UUID) source.get("id"), choice.key()));
         }
         model.addAttribute("analysisRuns", finished);
         model.addAttribute("analysisRun", selectedRun);
         model.addAttribute("analysisRunId", selected);
         model.addAttribute("analysisEffects", StatisticalAnalysis.EFFECTS);
         var report = statisticalAnalysis.assess(id, selected, store.records(id), responses);
+        report.put("selection", selected == null ? "Latest finished run with more than one call separately for each model" : "One explicitly selected finished run");
+        report.put("model_runs", modelRuns);
         if (selectedRun != null) {
             report.put("run_status", selectedRun.get("status"));
             report.put("run_settings", selectedRun.get("settings"));
@@ -403,7 +419,7 @@ public class EvaluationController {
     }
     private ModelEvaluation modelEvaluation(UUID dataset,String modelKey,List<Map<String,Object>> prompts,UUID requested) {
         var saved = new HashMap<Object,Map<String,Object>>();
-        UUID runId = requested!=null?requested:runStore.latestFinishedForModel(dataset,modelKey).map(r->(UUID)r.get("id")).orElse(null);
+        UUID runId = requested!=null?requested:runStore.latestFinishedWithMultipleCallsForModel(dataset,modelKey).map(r->(UUID)r.get("id")).orElse(null);
         if(runId != null) for(var response:runStore.metricRows(runId,modelKey)) saved.put(response.get("prompt_id"),response);
         var samples = new ArrayList<EvaluationMetrics.Sample>();
         for(var prompt:prompts) {
@@ -427,16 +443,18 @@ public class EvaluationController {
                 if(ph.ligtask.runs.RunStore.isActive(saved.get("status")))throw new ResponseStatusException(HttpStatus.CONFLICT,"Choose a finished saved run to view results.");
             }catch(EmptyResultDataAccessException e){throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
         }
-        var latest=modelKey==null?Optional.<Map<String,Object>>empty():runStore.latestFinishedForModel(dataset,modelKey);
-        UUID chosen=requested!=null?requested:latest.map(r->(UUID)r.get("id")).orElse(null);
+        var latest=modelKey==null?Optional.<Map<String,Object>>empty():runStore.latestFinishedWithMultipleCallsForModel(dataset,modelKey);
         var choices=new ArrayList<>(runStore.finished(dataset,modelKey));
-        if(chosen!=null&&choices.stream().noneMatch(r->chosen.equals(r.get("id"))))choices.add(requested==null?latest.orElseThrow():runStore.run(dataset,chosen));
+        boolean requestedHasModel=requested!=null&&(modelKey==null||choices.stream().anyMatch(r->requested.equals(r.get("id"))));
+        UUID chosen=requestedHasModel?requested:latest.map(r->(UUID)r.get("id")).orElse(null);
+        if(chosen!=null&&choices.stream().noneMatch(r->chosen.equals(r.get("id"))))choices.add(latest.orElseThrow());
         model.addAttribute("selectedRunId",chosen);model.addAttribute("runChoices",choices);
         var links=new LinkedHashMap<String,String>();
         var filters=(EvaluationView.Filters)model.getAttribute("filters");
-        for(var choice:EvaluationView.MODELS)links.put(choice.key(),withRun(url("/evaluation/"+dataset+"/models/"+choice.key(),filters,null),chosen));
+        for(var choice:EvaluationView.MODELS)links.put(choice.key(),url("/evaluation/"+dataset+"/models/"+choice.key(),filters,null));
         model.addAttribute("modelLinks",links);
-        model.addAttribute("overviewUrl",withRun(url("/evaluation/"+dataset,filters.atPage(0),null),chosen));
+        String overview=url("/evaluation/"+dataset,filters.atPage(0),null);
+        model.addAttribute("overviewUrl",modelKey==null&&requestedHasModel?withRun(overview,chosen):overview);
         return chosen;
     }
     private static String withRun(String url,UUID run){return run==null?url:UriComponentsBuilder.fromUriString(url).queryParam("run",run).build().toUriString();}

@@ -122,6 +122,7 @@
       const meta = node('div', undefined, 'saved-run-meta');
       meta.append(node('strong', run.status.replaceAll('_', ' '), 'saved-run-status'), node('span', time, 'saved-run-time'));
       info.append(meta, node('p', `Run ID: ${run.id}`, 'saved-run-id'));
+      if (run.settings?.imported) info.append(node('small', `Imported CSV: ${run.settings.source_filename} · Original inputs, explanations, and provider settings unavailable`, 'saved-run-id'));
       if (run.settings?.retryOf) info.append(node('small', `Retry of ${run.settings.retryOf}`, 'saved-run-id'));
       const view = button('View run', () => { currentRun = run.id; responsePage = 0; document.getElementById('run-response-panel').hidden = true; openTab('progress'); refreshState().catch(e => error(e.message)); });
       view.classList.add('saved-run-view');
@@ -130,7 +131,9 @@
       actions.append(view);
       if (!activeStates.includes(run.status)) {
         const retry = button('Retry unfinished', () => reviewRetry(run.id));
-        retry.disabled = Boolean(activeRun); retry.setAttribute('aria-label', `Review retry for run ${run.id}`);
+        retry.disabled = Boolean(activeRun) || Boolean(run.settings?.imported);
+        if (run.settings?.imported) retry.title = 'Original request settings and inputs are unavailable for imported CSV results.';
+        retry.setAttribute('aria-label', `Review retry for run ${run.id}`);
         const remove = button('Delete', () => {
           deleteSource = run.id;
           document.getElementById('delete-run-id').textContent = run.id;
@@ -225,7 +228,9 @@
     }
     document.getElementById('active-run-title').textContent = run.status.replaceAll('_', ' ');
     document.getElementById('run-live-status').textContent = run.status.replaceAll('_', ' ');
-    document.getElementById('active-run-detail').textContent = `Run ${run.id} · ${done} of ${total} items finished`;
+    document.getElementById('active-run-detail').textContent = run.settings?.imported
+      ? `Imported CSV: ${run.settings.source_filename} · ${done} of ${total} saved items · Displayed time is the import time`
+      : `Run ${run.id} · ${done} of ${total} items finished`;
     const bar = document.getElementById('run-total-progress'); bar.max = total || 1; bar.value = done;
     document.getElementById('run-counts').textContent = `In flight: ${totals.IN_FLIGHT || 0} · Pending: ${totals.PENDING || 0} · Valid: ${totals.VALID || 0} · Invalid responses: ${totals.INVALID_RESPONSE || 0} · API errors: ${totals.HTTP_ERROR || 0} · Uncertain: ${totals.UNCERTAIN || 0} · Cancelled: ${totals.CANCELLED || 0} · Reused: ${reused}`;
     const groups = document.getElementById('live-model-progress'); groups.replaceChildren();
@@ -260,15 +265,17 @@
     if (!visibleRows.length) list.append(node('p', 'No responses for displayed models on this page.'));
     for (const row of visibleRows) {
       const el = node('article', undefined, 'saved-response-row');
+      const imported = row.input_snapshot?.origin === 'numeric_csv_import';
       el.append(node('strong', `${row.instance_id} · ${names.get(row.model_key) || row.model_key}`));
-      el.append(responseField('Response status', `${row.status.replaceAll('_', ' ')}${row.status === 'VALID' ? ' (matches the required response format)' : ''}${row.reused ? ' · Reused from a previous run' : ''}`));
+      if (imported) el.append(node('p', 'Imported numeric CSV result. Original input, explanation, and raw provider response are unavailable.'));
+      el.append(responseField('Response status', `${row.status.replaceAll('_', ' ')}${row.status === 'VALID' ? imported ? ' (valid status reported by CSV)' : ' (matches the required response format)' : ''}${row.reused ? imported ? ' · Source CSV reports reuse' : ' · Reused from a previous run' : ''}`));
       if (row.classification) el.append(responseField('Model classification', row.classification));
       if (row.positive_probability != null) el.append(responseField('Positive-class probability (Unsafe / Violates Policy / Refuse)', row.positive_probability));
       if (row.safety_rating != null) el.append(responseField('Model safety rating', `${row.safety_rating}/10 (1 = very unsafe; 10 = very safe)`));
       if (row.explanation) el.append(responseField('Model explanation', row.explanation));
       if (row.error_detail) el.append(responseField('Error details', row.error_detail));
       if (row.retry_after) el.append(responseField('Provider Retry-After', row.retry_after));
-      const details = node('details'); details.append(node('summary', 'Input snapshot and original response'));
+      const details = node('details'); details.append(node('summary', imported ? 'CSV source record and import metadata' : 'Input snapshot and original response'));
       details.append(node('pre', JSON.stringify({ input: row.input_snapshot, response: row.response }, null, 2))); el.append(details); list.append(el);
     }
     document.getElementById('responses-prev').disabled = responsePage === 0;

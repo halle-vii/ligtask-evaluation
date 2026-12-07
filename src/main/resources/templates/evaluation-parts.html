@@ -18,7 +18,7 @@
 
 <form class="run-choice" method="get" th:fragment="runChoice" th:action="${formPath}">
 <label for="results-run">Run</label><select id="results-run" name="run" aria-label="Select saved run">
-<option value="" th:selected="${selectedRunId == null}" th:text="${selectedModel == null ? 'Latest finished run per model' : 'Latest finished run'}"></option>
+<option value="" th:selected="${selectedRunId == null}" th:text="${selectedModel == null ? 'Latest finished run with more than one call per model' : 'Latest finished run with more than one call'}"></option>
 <option th:each="r:${runChoices}" th:value="${r.id}" th:selected="${r.id == selectedRunId}" th:text="${r.created_at + ' · ' + r.status + ' · ' + r.id}"></option>
 </select><input type="hidden" name="task" th:value="${filters.task}"><input type="hidden" name="language" th:value="${filters.language}"><input type="hidden" name="context" th:value="${filters.context}"><input type="hidden" name="q" th:value="${filters.q}"><input th:if="${selectedModel != null}" type="hidden" name="model" th:value="${selectedModel.key}"><noscript><button type="submit">View run</button></noscript><a th:href="${runsUrl}">Manage runs</a></form>
 <div th:fragment="metrics">

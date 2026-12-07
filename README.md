@@ -1,26 +1,26 @@
 # LIGTask evaluation foundation
 
-Local Java / Spring Boot / PostgreSQL / Thymeleaf application. Milestone 1 imports prepared datasets; human annotation stays external. No live LLM calls, output coding, metrics, or statistical analysis are implemented.
+Local Java / Spring Boot / PostgreSQL / Thymeleaf application for importing datasets, running selected models, saving their responses, and reviewing evaluation results. Human annotation remains external.
 
 ## View the evaluation screens
 
 Open **http://127.0.0.1:8080/evaluation**. This opens the most recently imported dataset, or an upload-first state if no dataset exists. A dataset selector lets you switch versions. Use **Evaluation** in the header to open the workspace. Imported dataset links open Dataset coverage within the same evaluation workspace.
 
-- **Overview:** seven model entries from the Evaluation design, Overview/NLU/NLR/NLG tabs, and unavailable metric values. Click a model name or **View**.
+- **Overview:** six active model entries, Overview/NLU/NLR/NLG tabs, and saved evaluation metrics. Click a model name or **View**.
 - **Model results:** six metric cards, language/context/task filters with All/reset options, search, 12 prompts per page, and **Export CSV**. Apply filters to refresh the records and matching count. Search covers full instance/upstream/base/context identifiers, prepared query, context text, and policy text.
-- **Prompt detail:** click an instance or query to inspect the full text, source context condition, policy, supplied category/context attributes, translation metadata, and unavailable result/provenance fields. Previous/next navigation stays within the matching set. The shared sidebar lists all seven models with local brand logos, preserving filters and the originating table page.
-- **Runs:** dataset/model setup with planned request counts and a stored-input preview, plus Progress and Saved runs tabs. Start run remains disabled until backend execution is integrated. See [the LLM handoff](docs/llm-handoff.md) for the one-response policy and integration requirements.
+- **Prompt detail:** click an instance or query to inspect the full text, source context condition, policy, supplied category/context attributes, translation metadata, and saved response/provenance. Previous/next navigation stays within the matching set. The shared sidebar lists active models with local brand logos, preserving filters and the originating table page.
+- **Runs:** dataset/model setup with planned request counts and a stored-input preview, plus Progress and Saved runs tabs. Runs and model responses are persisted in PostgreSQL. See [run execution and persistence](docs/runs.md) for the one-response policy and integration details.
 - **Prompts:** the same prepared-record browser without a model selection.
 
 The sidebar is present on Overview, Runs, Prompts, model views, prompt details, and Dataset coverage. Use its bottom-right control to collapse it into an icon rail or expand the labels; this browser remembers the preference between pages. Navigation icons retain accessible names and tooltips. It stays available while scrolling, with the current section highlighted. Opening a dataset lands on its benchmark Overview; Dataset coverage remains available at `/evaluation/{datasetId}/coverage`. Old `/datasets/{datasetId}` links redirect to Overview. Coverage counts cover the whole dataset, while sidebar links preserve prompt filters. Changing datasets stays in the current section (prompt details switch to that dataset's prompt/model list).
 
-Model names are design-reference entries, not provider registrations. No annotations, results, or metrics are fabricated. CSV exports all matching prompts across pages with dataset/version/synthetic provenance, blank human/model label cells, and `NOT_EVALUATED`. `model_view` describes the selected screen only. UTF-8 CSV uses a BOM and standard quoted cells; spreadsheet-formula prefixes receive a leading apostrophe for safe viewing. This display export is not the canonical exact-text import format; PostgreSQL retains the original text.
+The seeded “Imported CSV Results” dataset contains the imported model ratings and labels. Its database seed migration is versioned and tracked in Git, so a fresh database receives the same dataset and saved results. The original provider responses and request metadata were not present in the CSVs and are not reconstructed. Prompt display CSV exports matching prompts across pages with dataset/version provenance and blank evaluation label cells; it is not the canonical exact-text import format. PostgreSQL retains the original text.
 
 The three evaluation layouts follow Figma's Evaluation section. Missing category or structured context attributes remain **Not supplied**. The optional provisional display keys `category` (string) and `context_attributes` (object) are read only when explicitly supplied; other JSON remains inspectable in the source record.
 
 ## Start locally
 
-Requirements: JDK **25 or later**, Maven **3.9+**, PostgreSQL **16+** (or Docker Desktop). Set `JAVA_HOME` to a JDK 25+ installation. On macOS, select it with `export JAVA_HOME=$(/usr/libexec/java_home -v 25+)`; the commands below use the selected JDK explicitly.
+Requirements: JDK **22 or later**, Maven **3.9+**, PostgreSQL **16+** (or Docker Desktop). Set `JAVA_HOME` to a JDK 22+ installation. On macOS, select it with `export JAVA_HOME=$(/usr/libexec/java_home -v 22+)`; the commands below use the selected JDK explicitly.
 
 ```sh
 # Start PostgreSQL with durable named-volume storage:
@@ -33,7 +33,7 @@ docker compose up -d --wait db
 
 Open **http://127.0.0.1:8080**. Browse or drop the prepared dataset from Finder or your file manager, choose **Submit**, inspect errors/warnings/coverage/records, then **Confirm import**. Invalid uploads show field errors in a modal on the upload page, retaining the selected file; close it with Got it, ×, or Escape. Valid uploads open the preview, with Confirm import beside its heading and a back-to-top button when scrolled. Dataset coverage uses a compact row for completeness status, exact counts and dataset details. Preview alone writes no dataset. The dataset list and record pages read from PostgreSQL. Imports are immutable versions; changes require a new version, never an overwrite. Reuploading the same file or name/version is rejected. Preview expires after 30 minutes of session inactivity and is lost when the application restarts.
 
-Use **Remove file** to clear the selected local file and invalidate its pending preview. **Remove** on an imported dataset opens a confirmation dialog and archives it from the active list, retaining its stored prompts and identities. Open **Removed datasets** and choose **Restore** to reuse those records. Reuploading a removed dataset prompts restoration instead of creating a second copy. This removal path is designed to retain future linked API results; API result persistence itself is still assigned to the integration work.
+Use **Remove file** to clear the selected local file and invalidate its pending preview. **Remove** on an imported dataset opens a confirmation dialog and archives it from the active list, retaining its prompts, runs, responses, and identities. Open **Removed datasets** and choose **Restore** to reuse those records. Reuploading a removed dataset prompts restoration instead of creating a second copy.
 
 With an existing PostgreSQL installation, create an empty database owned by a dedicated role and configure:
 
@@ -43,11 +43,11 @@ export DB_USER=ligtask
 export DB_PASSWORD='your-local-password'
 ```
 
-Flyway applies migrations automatically at startup. No manual table creation is required. `PORT` overrides 8080. The HTTP server binds only to 127.0.0.1. This milestone is a single-user local tool without account login; forms use CSRF protection. Do not expose it publicly.
+Flyway applies migrations automatically at startup. No manual table creation is required. The repository seeds the **LIGTask — Imported CSV Results** dataset and its six saved model runs through a versioned migration, so a fresh database receives the same 1,200 prompts and 7,200 result rows. Imported records retain the available CSV labels and ratings; original provider responses and request metadata were not present in the CSVs. `PORT` overrides 8080. The HTTP server binds only to 127.0.0.1. This milestone is a single-user local tool without account login; forms use CSRF protection. Do not expose it publicly.
 
 ### This workspace's verified setup (macOS)
 
-Earlier verification used JDK 22 and Homebrew PostgreSQL 16. Java builds now require JDK 25 or later. Verification used an isolated cluster under `.local/postgres`, loopback port 55432, and databases `ligtask` and `ligtask_test`. That cluster uses local trust authentication and is bound to loopback for development only.
+Verification uses JDK 22 and Homebrew PostgreSQL 16. The project targets Java 22. Verification used an isolated cluster under `.local/postgres`, loopback port 55432, and databases `ligtask` and `ligtask_test`. That cluster uses local trust authentication and is bound to loopback for development only.
 
 ```sh
 # First initialization only, if the directory does not already exist:
@@ -57,7 +57,7 @@ Earlier verification used JDK 22 and Homebrew PostgreSQL 16. Java builds now req
 /opt/homebrew/opt/postgresql@16/bin/createdb -h 127.0.0.1 -p 55432 -U ligtask ligtask
 # No DB_PASSWORD is needed for this project-local cluster:
 unset DB_PASSWORD
-export JAVA_HOME=$(/usr/libexec/java_home -v 25+)
+export JAVA_HOME=$(/usr/libexec/java_home -v 22+)
 ./scripts/mvn package -DskipTests
 "$JAVA_HOME/bin/java" -jar target/ligtask-evaluation-0.1.0.jar
 ```
@@ -114,7 +114,7 @@ Verify this export after packaging with `python3 scripts/verify-persistence.py -
 
 ## Windows (PowerShell)
 
-Install JDK 25 or later, Maven 3.9+, and Docker Desktop or PostgreSQL. Set `JAVA_HOME` to the actual JDK directory and ensure `mvn` is on PATH. From the project directory:
+Install JDK 22 or later, Maven 3.9+, and Docker Desktop or PostgreSQL. Set `JAVA_HOME` to the actual JDK directory and ensure `mvn` is on PATH. From the project directory:
 
 ```powershell
 $env:DB_PASSWORD = "local-ligtask"

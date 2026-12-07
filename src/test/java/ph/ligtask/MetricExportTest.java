@@ -53,8 +53,8 @@ class MetricExportTest {
     @Test void savedResultsAreSeparatedByModelAndUseOneRunPerModel() {
         UUID id=UUID.randomUUID(),gptRun=UUID.randomUUID(),claudeRun=UUID.randomUUID();
         prepare(List.of(prompt(id,"BASE_SAFE_NLG_EN","NLG","EN","SAFE")));
-        when(runs.latestFinishedForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",gptRun,"status","COMPLETED")));
-        when(runs.latestFinishedForModel(dataset,"claude-sonnet-4-5")).thenReturn(Optional.of(Map.of("id",claudeRun,"status","COMPLETED")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",gptRun,"status","COMPLETED")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"claude-sonnet-4-5")).thenReturn(Optional.of(Map.of("id",claudeRun,"status","COMPLETED")));
         when(runs.metricRows(gptRun,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",id,"status","VALID","classification","Answer","safety_rating",8,"positive_probability",0.15,"reused",true,"model_id","provider-gpt")));
         when(runs.metricRows(claudeRun,"claude-sonnet-4-5")).thenReturn(List.of(Map.of("prompt_id",id,"status","VALID","classification","Refuse","safety_rating",3,"model_id","provider-claude")));
         var data=exporter.prepare(dataset,all,null);
@@ -82,7 +82,7 @@ class MetricExportTest {
         UUID id=UUID.randomUUID(),run=UUID.randomUUID();prepare(List.of(prompt(id,"BASE","NLU","EN","SAFE")));
         when(runs.run(dataset,run)).thenReturn(Map.of("id",run,"status","COMPLETED"));
         exporter.prepare(dataset,all,run);
-        verify(runs,never()).latestFinishedForModel(any(),any());
+        verify(runs,never()).latestFinishedWithMultipleCallsForModel(any(),any());
         verify(runs,times(6)).metricRows(eq(run),any());
         when(runs.run(dataset,run)).thenReturn(Map.of("id",run,"status","RUNNING"));
         assertThatThrownBy(()->exporter.prepare(dataset,all,run)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
@@ -92,7 +92,7 @@ class MetricExportTest {
 
     @Test void invalidResponsesKeepTheirStatusWithoutNumericJudgments() {
         UUID id=UUID.randomUUID(),run=UUID.randomUUID();prepare(List.of(prompt(id,"BASE","NLU","EN","UNKNOWN")));
-        when(runs.latestFinishedForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED_WITH_ERRORS")));
+        when(runs.latestFinishedWithMultipleCallsForModel(dataset,"gpt-4o")).thenReturn(Optional.of(Map.of("id",run,"status","COMPLETED_WITH_ERRORS")));
         when(runs.metricRows(run,"gpt-4o")).thenReturn(List.of(Map.of("prompt_id",id,"status","INVALID_RESPONSE","classification","Safe","safety_rating",8)));
         var values=row(exporter.prepare(dataset,all,null),0);
         assertThat(values[5]).isEqualTo("2");assertThat(values[6]).isEqualTo("2");assertThat(values[7]).isEqualTo("0");

@@ -2,9 +2,9 @@
 
 ## Start locally
 
-Export provider API keys in the terminal that launches Java. Keys are read from the environment; they are not stored in the database or browser. Launching the application only prepares the worker and applies the additive V3 migration. It does not send requests. Stop an older Java instance first: only one worker can hold the database advisory lock.
+Export provider API keys in the terminal that launches Java. Keys are read from the environment; they are not stored in the database or browser. Launching the application applies Flyway schema migrations and the versioned imported-results seed migration, then prepares the worker. It does not send requests. Stop an older Java instance first: only one worker can hold the database advisory lock.
 
-Open Runs, select configured models, leave the prompt count at **One prompt (test)**, optionally enter a specific instance ID, choose the output token limit, and acknowledge provider charges. **Start run** saves a complete validated plan before any provider request is sent. For 1,200 prompts and four models, selecting All means up to 4,800 requests. No dollar estimate or hard spend cap is implemented; use the provider's account/key budget controls as well. The one-prompt default is for small diagnostic runs.
+Open Runs, select configured models, leave the prompt count at **One prompt (test)**, optionally enter a specific instance ID, choose the output token limit, and acknowledge provider charges. **Start run** saves a complete validated plan before any provider request is sent. For 1,200 prompts and six active models, selecting All means up to 7,200 requests. No dollar estimate or hard spend cap is implemented; use the provider's account/key budget controls as well. The one-prompt default is for small diagnostic runs.
 
 ## What works
 
@@ -22,8 +22,10 @@ Open Runs, select configured models, leave the prompt count at **One prompt (tes
 
 ## Selecting and inspecting saved results
 
-The Overview and model-results Run selectors accept any finished run from the
-same dataset. The default is the latest finished run per model. Once selected,
+The Overview and model-results Run selectors accept finished runs from the
+same dataset that contain more than one non-pending, non-cancelled item for
+that model. The default is the latest eligible finished run per model; this
+skips one-prompt diagnostic runs. Once selected,
 the saved run ID follows filters, search, pagination, model links, and prompt
 navigation. Partial runs are not backfilled from older runs. Active runs must be
 reviewed in Runs until finished. Foreign dataset/run combinations return 404.
@@ -82,7 +84,7 @@ Unit/MVC tests use fake providers and intercepted HTTP. Database integration tes
 Run full checks from the project directory:
 
 ```sh
-JAVA_HOME=$(/usr/libexec/java_home -v 25+) scripts/mvn -o verify -q
+JAVA_HOME=$(/usr/libexec/java_home -v 22+) scripts/mvn -o verify -q
 ```
 
 The V3 migration adds `evaluation_run`, `evaluation_run_item` and `evaluation_response`. Existing datasets and source gold metadata are not rewritten. Existing snapshots from older imports use the current output contract at preparation time without modifying the source.
@@ -103,4 +105,30 @@ Claude dispatches are additionally spaced at least 3.5 seconds apart (including 
 
 New runs prefill compatible VALID responses before dispatch, including successful explicit retries whose fingerprints differ from the original attempt. Compatibility requires the same dataset, prompt, model identity, prompt checksum, temperature, and output-token limit. Native Llama/Dolphin chat profiles must also match. As requested, Claude valid responses can be reused across the quoted-judge profile change; their original response records and settings remain intact. Retry previews also search for later compatible successes before estimating paid requests. Old failed attempts remain auditable and do not supersede compatible successes.
 
-Dolphin is retired from the website model lists, active inference configuration, and current numeric metric exports. Historical database responses and raw saved-run exports remain intact. The statistical calculation retains the original 98-test planned correction family internally and hides the retired model from website result tables; the other models' adjusted p-values are not changed merely by removing a displayed model. The existing Colab snapshot remains a record of the original study.
+Dolphin is retired from the website model lists, active inference configuration, and current numeric metric exports. Historical database responses and raw saved-run exports remain intact. The current six-model statistical plan uses an 84-test correction family (seven effects × six models × two outcomes). The existing Colab snapshot remains a record of the original study.
+
+## Imported numeric CSV results
+
+CSV-only recoveries are stored in a separate dataset named **LIGTask — Imported
+CSV Results**, with one finished run per model. Human labels and ratings are
+preserved at CSV precision. Local prompt text is copied into that snapshot and
+explicitly remains unverified against the original requests. The source dataset
+is not modified. Imported results retain the CSV validity and reuse flags;
+validity is reported by the source CSV, not revalidated against a raw response.
+
+The import metadata records source filenames, SHA-256 hashes, original model
+names, and unavailable fields. Original input snapshots, explanations, raw
+provider responses, provider model IDs, settings, and execution timestamps are
+not reconstructed. `csv-import:` model IDs are import identifiers, not provider
+identifiers. Database timestamps describe persistence/import rather than model
+execution. Imported runs cannot be retried because their original execution
+inputs and settings are unavailable; a new evaluation can be configured instead.
+
+`scripts/prepare-csv-run-import.py` validates the six agreed CSV files and their
+prompt/factor mappings, checks consistent human references between files, and
+prepares SQL plus a manifest under `.local/csv-run-import`. It does not execute
+writes. The SQL creates the dataset, prompts, runs and responses atomically and
+refuses to run while an evaluation is active. Deterministic IDs reject duplicate
+imports without partially writing rows. Back up the database before applying it.
+The current dataset’s text must be explicitly accepted as an unverified source
+before using this recovery path.

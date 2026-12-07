@@ -74,6 +74,8 @@ public class RunCoordinator {
     public Map<String,Boolean> availability(){var map=new LinkedHashMap<String,Boolean>();for(var model:providers.getAvailableModels())map.put(model.key(),providers.configured(model.key()));return map;}
     public Map<String,Object> retryPlan(UUID dataset,UUID source){
         var run=runs.run(dataset,source);
+        if (((JsonNode) run.get("settings")).path("imported").asBoolean(false))
+            throw bad("Imported CSV results cannot be retried because original request settings and input snapshots are unavailable. Start a new evaluation run instead.");
         if(RunStore.isActive(run.get("status")))throw new ResponseStatusException(HttpStatus.CONFLICT,"Wait for the run to finish before retrying.");
         var items=runs.items(source);
         int max=((JsonNode)run.get("settings")).path("maxTokens").asInt();

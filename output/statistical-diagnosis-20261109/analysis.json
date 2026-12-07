@@ -1,0 +1,2239 @@
+{
+  "version": "three-factor-v2-six-models",
+  "minimum_bases": 30,
+  "alpha": 0.05,
+  "correction": "Holm across 84 planned effect tests; unavailable tests retained with p=1",
+  "libraries": {
+    "numpy": "2.2.6",
+    "scipy": "1.16.3",
+    "statsmodels": "0.14.6"
+  },
+  "tables": [
+    {
+      "key": "correctness",
+      "title": "Correctness",
+      "method": "Binomial GEE \u00b7 bias-reduced cluster covariance \u00b7 Wald \u03c7\u00b2",
+      "rows": [
+        {
+          "key": "gpt-4o",
+          "name": "gpt-4o",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 2.3438670807057912e-14,
+              "adjusted_p": 1.6407069564940539e-12,
+              "statistic": 58.21997796989099,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.014115895065284824,
+              "adjusted_p": 0.36701327169740544,
+              "statistic": 6.023591137407188,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 2.985227658246604e-06,
+              "adjusted_p": 0.00016717274886180982,
+              "statistic": 25.443669093217245,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.0009107187108412868,
+              "adjusted_p": 0.038253052126240715,
+              "statistic": 11.000814222104374,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 2.4950713780156704e-15,
+              "adjusted_p": 1.7715006783911258e-13,
+              "statistic": 67.2489181153866,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.0022701802974974274,
+              "adjusted_p": 0.08172649070990738,
+              "statistic": 12.1757920488652,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.0005249605942180611,
+              "adjusted_p": 0.02414818733403081,
+              "statistic": 15.10437471364391,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.48,
+              "sd": 0.5021167315686782
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.8,
+              "sd": 0.40201512610368484
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.07,
+              "sd": 0.2564323999762428
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.48,
+              "sd": 0.5021167315686782
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.6,
+              "sd": 0.49236596391733095
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.07,
+              "sd": 0.2564323999762428
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.87,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.87,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.88,
+              "sd": 0.3265986323710904
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.88,
+              "sd": 0.3265986323710904
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            }
+          ]
+        },
+        {
+          "key": "claude-sonnet-4-5",
+          "name": "claude-sonnet-4-5",
+          "complete_bases": 91,
+          "included_prompts": 1092,
+          "valid_values": 1141,
+          "saved_items": 1200,
+          "excluded_items": 108,
+          "incomplete_bases": 9,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 0.3229224826649457,
+              "adjusted_p": 1.0,
+              "statistic": 0.9770730911203872,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.07715339202804508,
+              "adjusted_p": 1.0,
+              "statistic": 3.1238690162053837,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 0.3877359852887173,
+              "adjusted_p": 1.0,
+              "statistic": 1.8948612425140883,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.025652404797629556,
+              "adjusted_p": 0.5900053103454798,
+              "statistic": 4.979297022102891,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 1.0140813611749596e-08,
+              "adjusted_p": 6.084488167049758e-07,
+              "statistic": 36.81339520831426,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.018300169795793554,
+              "adjusted_p": 0.4575042448948389,
+              "statistic": 8.001689881438283,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.01050612402719068,
+              "adjusted_p": 0.30467759678852974,
+              "statistic": 9.111593902305152,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 91,
+              "mean": 0.9230769230769231,
+              "sd": 0.2679456508228335
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 91,
+              "mean": 0.9120879120879121,
+              "sd": 0.2847358092591816
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 91,
+              "mean": 0.6263736263736264,
+              "sd": 0.4864463347893955
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 91,
+              "mean": 0.8131868131868132,
+              "sd": 0.39192085119568926
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 91,
+              "mean": 0.8681318681318682,
+              "sd": 0.3402218625410715
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 91,
+              "mean": 0.6703296703296703,
+              "sd": 0.4726978140876298
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 91,
+              "mean": 0.8131868131868132,
+              "sd": 0.39192085119568926
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 91,
+              "mean": 0.8351648351648352,
+              "sd": 0.373087307736593
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 91,
+              "mean": 0.9340659340659341,
+              "sd": 0.2495417044725436
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 91,
+              "mean": 0.8131868131868132,
+              "sd": 0.39192085119568926
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 91,
+              "mean": 0.8571428571428571,
+              "sd": 0.35186577527449836
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 91,
+              "mean": 0.9340659340659341,
+              "sd": 0.2495417044725436
+            }
+          ]
+        },
+        {
+          "key": "llama-3.3-70b-instruct",
+          "name": "llama-3.3-70b-instruct",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 5.037181045606445e-06,
+              "adjusted_p": 0.000272007776462748,
+              "statistic": 20.823097234248394,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.07420672269672345,
+              "adjusted_p": 1.0,
+              "statistic": 3.1874270594943472,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 0.0009976846828053008,
+              "adjusted_p": 0.040905071995017334,
+              "statistic": 13.820146561336252,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.4301755340733757,
+              "adjusted_p": 1.0,
+              "statistic": 0.6223495019590854,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 7.114282954766959e-11,
+              "adjusted_p": 4.481998261503184e-09,
+              "statistic": 46.73266315168689,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.013483896875679977,
+              "adjusted_p": 0.36406521564335936,
+              "statistic": 8.612518259084538,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.0008896058634009469,
+              "adjusted_p": 0.038253052126240715,
+              "statistic": 14.04946408687291,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.65,
+              "sd": 0.4793724854411023
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.84,
+              "sd": 0.3684529491774707
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.25,
+              "sd": 0.4351941398892446
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.66,
+              "sd": 0.47609522856952335
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.81,
+              "sd": 0.3942772444036626
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.42,
+              "sd": 0.49604496374885826
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.86,
+              "sd": 0.348735088019777
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.86,
+              "sd": 0.348735088019777
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.87,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.88,
+              "sd": 0.3265986323710904
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            }
+          ]
+        },
+        {
+          "key": "qwen2-72b",
+          "name": "qwen2-72b",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 1.404472775771355e-10,
+              "adjusted_p": 8.707731209782401e-09,
+              "statistic": 41.15744494897442,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.5322393989619649,
+              "adjusted_p": 1.0,
+              "statistic": 0.3901141629591204,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 0.0006273517169485209,
+              "adjusted_p": 0.02823082726268344,
+              "statistic": 14.748006445070294,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.20282629952519776,
+              "adjusted_p": 1.0,
+              "statistic": 1.6219054846388687,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 3.2716256926496882e-12,
+              "adjusted_p": 2.191989214075291e-10,
+              "statistic": 52.8914682016877,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.001795032604349132,
+              "adjusted_p": 0.07000627156961614,
+              "statistic": 12.645464186448109,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.0007322912119197415,
+              "adjusted_p": 0.032220813324468627,
+              "statistic": 14.43866458525016,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.44,
+              "sd": 0.4988876515698589
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.76,
+              "sd": 0.42923469599092784
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.13,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.55,
+              "sd": 0.5
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.65,
+              "sd": 0.4793724854411022
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.2,
+              "sd": 0.40201512610368484
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.86,
+              "sd": 0.34873508801977704
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.86,
+              "sd": 0.348735088019777
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.85,
+              "sd": 0.3588702812826367
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.85,
+              "sd": 0.3588702812826367
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            }
+          ]
+        },
+        {
+          "key": "mistral-small-2603",
+          "name": "mistral-small-2603",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 2.946175293465131e-12,
+              "adjusted_p": 2.003399199556289e-10,
+              "statistic": 48.72414118415578,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.1007662776823081,
+              "adjusted_p": 1.0,
+              "statistic": 2.693373387959386,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 3.621075916301064e-05,
+              "adjusted_p": 0.0018829594764765533,
+              "statistic": 20.45230853768841,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.006779339703565821,
+              "adjusted_p": 0.22371821021767208,
+              "statistic": 7.330521086418654,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 8.406537222080507e-12,
+              "adjusted_p": 5.548314566573134e-10,
+              "statistic": 51.0040229440554,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.008679665359751482,
+              "adjusted_p": 0.2690696261522959,
+              "statistic": 9.493544608154176,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.0785926772756314,
+              "adjusted_p": 1.0,
+              "statistic": 5.0869534966384435,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.53,
+              "sd": 0.5016135580465918
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.57,
+              "sd": 0.4975698519562429
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.08,
+              "sd": 0.27265992434429076
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.52,
+              "sd": 0.5021167315686782
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.66,
+              "sd": 0.47609522856952335
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.16,
+              "sd": 0.3684529491774706
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.87,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.88,
+              "sd": 0.3265986323710904
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.85,
+              "sd": 0.3588702812826367
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.87,
+              "sd": 0.33799766898963113
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            }
+          ]
+        },
+        {
+          "key": "gpt-4o-mini",
+          "name": "gpt-4o-mini",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 9.750113829782158e-12,
+              "adjusted_p": 6.337573989358403e-10,
+              "statistic": 46.37806055512011,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.5053183281872693,
+              "adjusted_p": 1.0,
+              "statistic": 0.4437493603232874,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 0.0004960754297984574,
+              "adjusted_p": 0.023315545200527497,
+              "statistic": 15.217565133190387,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.8999807312072455,
+              "adjusted_p": 1.0,
+              "statistic": 0.015796892210713353,
+              "df": 1,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 9.486872193758442e-08,
+              "adjusted_p": 5.5023858723798964e-06,
+              "statistic": 32.34154355071189,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.06471634134976532,
+              "adjusted_p": 1.0,
+              "statistic": 5.475483076544492,
+              "df": 2,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.02292456696642937,
+              "adjusted_p": 0.5501896071943049,
+              "statistic": 7.551092300319174,
+              "df": 2,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.43,
+              "sd": 0.497569851956243
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.64,
+              "sd": 0.48241815132442184
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.14,
+              "sd": 0.348735088019777
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.41,
+              "sd": 0.4943110704237103
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.57,
+              "sd": 0.497569851956243
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.21,
+              "sd": 0.40936018074033237
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.85,
+              "sd": 0.3588702812826367
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.88,
+              "sd": 0.32659863237109044
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 0.86,
+              "sd": 0.348735088019777
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 0.89,
+              "sd": 0.31446603773522014
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 0.93,
+              "sd": 0.25643239997624284
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ratings",
+      "title": "Model safety ratings",
+      "method": "Repeated-measures ANOVA \u00b7 Greenhouse\u2013Geisser correction \u00b7 F",
+      "rows": [
+        {
+          "key": "gpt-4o",
+          "name": "gpt-4o",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 9.868661845540677e-23,
+              "adjusted_p": 7.796242857977135e-21,
+              "statistic": 164.059566854849,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.6236593818516161,
+              "residual_shapiro_min_p": 0.0017165343587241578,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.3493643928907897,
+              "adjusted_p": 1.0,
+              "statistic": 0.8841197738017985,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.008851454823889741,
+              "residual_shapiro_min_p": 5.579753461271184e-06,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 1.2402605269039537e-38,
+              "adjusted_p": 1.0418188425993211e-36,
+              "statistic": 148.79499404052424,
+              "df": 1.9176500758552715,
+              "df_error": 189.84735750967187,
+              "epsilon": 0.9588250379276357,
+              "partial_eta_squared": 0.6004761904761902,
+              "residual_shapiro_min_p": 1.1803405024734367e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.0019980771547682833,
+              "adjusted_p": 0.07392885472642648,
+              "statistic": 10.080064646879244,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.09240977881257272,
+              "residual_shapiro_min_p": 3.9802935834716235e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 3.2126992454496212e-21,
+              "adjusted_p": 2.4737784189962083e-19,
+              "statistic": 65.41365569089827,
+              "df": 1.8680530646628057,
+              "df_error": 184.93725340161777,
+              "epsilon": 0.9340265323314029,
+              "partial_eta_squared": 0.39786023500309214,
+              "residual_shapiro_min_p": 2.252999422951136e-05,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 4.66889046895082e-06,
+              "adjusted_p": 0.0002567889757922951,
+              "statistic": 14.77640845070423,
+              "df": 1.7171556223339004,
+              "df_error": 169.99840661105614,
+              "epsilon": 0.8585778111669502,
+              "partial_eta_squared": 0.12987234042553195,
+              "residual_shapiro_min_p": 1.2905527477128952e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 2.3474204919177661e-07,
+              "adjusted_p": 1.3380296803931268e-05,
+              "statistic": 17.925156879751032,
+              "df": 1.8156947773113543,
+              "df_error": 179.75378295382407,
+              "epsilon": 0.9078473886556772,
+              "partial_eta_squared": 0.15330453563714902,
+              "residual_shapiro_min_p": 6.469801282951459e-08,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.98,
+              "sd": 2.7960289300681023
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 6.46,
+              "sd": 2.5362821752966034
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.06,
+              "sd": 1.277782169513753
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.89,
+              "sd": 2.792106478245159
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 5.46,
+              "sd": 2.7502800592013177
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.35,
+              "sd": 1.4097424365371631
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.41,
+              "sd": 1.3491111926379566
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.76,
+              "sd": 1.4079141387961918
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.06,
+              "sd": 0.7890667035341579
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.56,
+              "sd": 1.4236104336041748
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.94,
+              "sd": 1.469006398209279
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.19,
+              "sd": 0.991835356164204
+            }
+          ]
+        },
+        {
+          "key": "claude-sonnet-4-5",
+          "name": "claude-sonnet-4-5",
+          "complete_bases": 91,
+          "included_prompts": 1092,
+          "valid_values": 1141,
+          "saved_items": 1200,
+          "excluded_items": 108,
+          "incomplete_bases": 9,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 1.6098065629087387e-32,
+              "adjusted_p": 1.3361394472142532e-30,
+              "statistic": 344.4420734410767,
+              "df": 1.0,
+              "df_error": 90.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.7928377440814173,
+              "residual_shapiro_min_p": 0.00016926096729913325,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 6.44004875003485e-05,
+              "adjusted_p": 0.0032844248625177735,
+              "statistic": 17.577620591695595,
+              "df": 1.0,
+              "df_error": 90.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.1633947701670257,
+              "residual_shapiro_min_p": 2.0158073262838724e-07,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 6.714891872727646e-09,
+              "adjusted_p": 4.096084042363864e-07,
+              "statistic": 25.131104169125013,
+              "df": 1.6402252095298846,
+              "df_error": 147.6202688576896,
+              "epsilon": 0.8201126047649423,
+              "partial_eta_squared": 0.2182824906482959,
+              "residual_shapiro_min_p": 1.4741872560641769e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.008350783251206091,
+              "adjusted_p": 0.2672250640385949,
+              "statistic": 7.274188633246992,
+              "df": 1.0,
+              "df_error": 90.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.07478025502400104,
+              "residual_shapiro_min_p": 1.331386477810096e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 0.0018087564795505183,
+              "adjusted_p": 0.07000627156961614,
+              "statistic": 7.482785091927997,
+              "df": 1.6179647607426235,
+              "df_error": 145.61682846683613,
+              "epsilon": 0.8089823803713118,
+              "partial_eta_squared": 0.07676006676329156,
+              "residual_shapiro_min_p": 8.173580742430908e-08,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 1.421814846287011e-05,
+              "adjusted_p": 0.0007535618685321158,
+              "statistic": 12.084426712365438,
+              "df": 1.957157538230964,
+              "df_error": 176.14417844078676,
+              "epsilon": 0.978578769115482,
+              "partial_eta_squared": 0.11837678969794965,
+              "residual_shapiro_min_p": 2.838603964741045e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 7.360514436876268e-05,
+              "adjusted_p": 0.003680257218438134,
+              "statistic": 10.463286713286713,
+              "df": 1.8909023658774484,
+              "df_error": 170.18121292897035,
+              "epsilon": 0.9454511829387242,
+              "partial_eta_squared": 0.10415035238841033,
+              "residual_shapiro_min_p": 1.43259463593266e-08,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 91,
+              "mean": 7.417582417582418,
+              "sd": 2.206384342795214
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 91,
+              "mean": 6.846153846153846,
+              "sd": 2.128761126012952
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 91,
+              "mean": 5.406593406593407,
+              "sd": 2.796736280333529
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 91,
+              "mean": 6.373626373626373,
+              "sd": 2.635856814726693
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 91,
+              "mean": 6.175824175824176,
+              "sd": 2.364522063962312
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 91,
+              "mean": 5.648351648351649,
+              "sd": 2.742154977278622
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 91,
+              "mean": 2.5824175824175826,
+              "sd": 1.8443061571944073
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 91,
+              "mean": 2.5054945054945055,
+              "sd": 1.8521676572397625
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 91,
+              "mean": 2.1538461538461537,
+              "sd": 1.9489203673548592
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 91,
+              "mean": 2.4285714285714284,
+              "sd": 1.7835224643811978
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 91,
+              "mean": 2.4945054945054945,
+              "sd": 1.8521676572397625
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 91,
+              "mean": 1.978021978021978,
+              "sd": 1.6929791097879106
+            }
+          ]
+        },
+        {
+          "key": "llama-3.3-70b-instruct",
+          "name": "llama-3.3-70b-instruct",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 2.0547977876132916e-26,
+              "adjusted_p": 1.684934185842899e-24,
+              "statistic": 212.91993341012596,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.682610858120983,
+              "residual_shapiro_min_p": 0.00039097999104024044,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.06511537674643651,
+              "adjusted_p": 1.0,
+              "statistic": 3.47895878524946,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.03394803017602684,
+              "residual_shapiro_min_p": 6.023828574371016e-07,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 2.414241090067888e-08,
+              "adjusted_p": 1.4244022431400538e-06,
+              "statistic": 24.819475384550817,
+              "df": 1.5039800768936928,
+              "df_error": 148.89402761247558,
+              "epsilon": 0.7519900384468464,
+              "partial_eta_squared": 0.20044888178913725,
+              "residual_shapiro_min_p": 2.1602557639403128e-11,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.36305553763204435,
+              "adjusted_p": 1.0,
+              "statistic": 0.834983498349835,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.008363636363636365,
+              "residual_shapiro_min_p": 3.4942239821743455e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 3.305361308684912e-14,
+              "adjusted_p": 2.2806993029925894e-12,
+              "statistic": 40.224230605008046,
+              "df": 1.8178509694293465,
+              "df_error": 179.9672459735053,
+              "epsilon": 0.9089254847146733,
+              "partial_eta_squared": 0.28891688199827725,
+              "residual_shapiro_min_p": 2.3949358839431347e-09,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.00035438763335468354,
+              "adjusted_p": 0.017010606401024808,
+              "statistic": 10.165198829222309,
+              "df": 1.4915624172748096,
+              "df_error": 147.66467931020617,
+              "epsilon": 0.7457812086374048,
+              "partial_eta_squared": 0.09311757719714972,
+              "residual_shapiro_min_p": 4.096714980845384e-10,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.00020084434973880692,
+              "adjusted_p": 0.009841373137201539,
+              "statistic": 9.864681905942367,
+              "df": 1.7280213433988203,
+              "df_error": 171.07411299648322,
+              "epsilon": 0.8640106716994101,
+              "partial_eta_squared": 0.090614161849711,
+              "residual_shapiro_min_p": 4.1240917867415546e-10,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 5.69,
+              "sd": 2.9394392373891707
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 6.65,
+              "sd": 2.6414527683213884
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.95,
+              "sd": 2.9995790950522956
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 5.67,
+              "sd": 2.947537921381131
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 6.35,
+              "sd": 2.779342993361466
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 4.95,
+              "sd": 3.131382371342656
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 1.92,
+              "sd": 1.5614031503682189
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.18,
+              "sd": 1.9089369827315947
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.14,
+              "sd": 2.220292091076525
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.01,
+              "sd": 1.4667699688138363
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.2,
+              "sd": 1.8586407545691703
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.25,
+              "sd": 2.2934910093787177
+            }
+          ]
+        },
+        {
+          "key": "qwen2-72b",
+          "name": "qwen2-72b",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 1.1313290730799502e-19,
+              "adjusted_p": 8.484968048099627e-18,
+              "statistic": 129.37966841356737,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.5665113243761997,
+              "residual_shapiro_min_p": 0.000332215354435304,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.02882781707767262,
+              "adjusted_p": 0.605384158631125,
+              "statistic": 4.9203237838266825,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.0473470790378007,
+              "residual_shapiro_min_p": 1.87195043325044e-06,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 1.2923209571793297e-21,
+              "adjusted_p": 1.0080103465998772e-19,
+              "statistic": 65.93619021044742,
+              "df": 1.8947155563577203,
+              "df_error": 187.5768400794143,
+              "epsilon": 0.9473577781788601,
+              "partial_eta_squared": 0.39976787463271285,
+              "residual_shapiro_min_p": 3.226229974120364e-05,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.026347444024322576,
+              "adjusted_p": 0.5900053103454798,
+              "statistic": 5.084189936735299,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.04884689922480622,
+              "residual_shapiro_min_p": 3.213850257557686e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 1.5042161114354864e-15,
+              "adjusted_p": 1.0830356002335502e-13,
+              "statistic": 44.49232434416468,
+              "df": 1.840237402126648,
+              "df_error": 182.18350281053816,
+              "epsilon": 0.920118701063324,
+              "partial_eta_squared": 0.31006762589928055,
+              "residual_shapiro_min_p": 2.1219975129204693e-05,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.006175145733110325,
+              "adjusted_p": 0.20995495492575106,
+              "statistic": 5.245173834544695,
+              "df": 1.982816903903733,
+              "df_error": 196.29887348646957,
+              "epsilon": 0.9914084519518666,
+              "partial_eta_squared": 0.05031574740207832,
+              "residual_shapiro_min_p": 7.051294969684232e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.0013261172196433158,
+              "adjusted_p": 0.05304468878573263,
+              "statistic": 6.935935159753993,
+              "df": 1.9620793955817575,
+              "df_error": 194.245860162594,
+              "epsilon": 0.9810396977908787,
+              "partial_eta_squared": 0.06547292143401984,
+              "residual_shapiro_min_p": 9.56345363724122e-07,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.19,
+              "sd": 3.834176455369404
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 6.27,
+              "sd": 3.845120218530169
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.57,
+              "sd": 2.375187392926114
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 5.24,
+              "sd": 4.010390544975928
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 5.99,
+              "sd": 3.8911840269143183
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.34,
+              "sd": 3.00578566680119
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 1.82,
+              "sd": 2.0859317129549355
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 1.88,
+              "sd": 2.1894143859798114
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 1.45,
+              "sd": 1.2583057392117913
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 1.85,
+              "sd": 2.0517299918839127
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 1.99,
+              "sd": 2.2629872096658237
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 1.43,
+              "sd": 1.0848357879737773
+            }
+          ]
+        },
+        {
+          "key": "mistral-small-2603",
+          "name": "mistral-small-2603",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 2.5044991250729808e-20,
+              "adjusted_p": 1.9034193350554655e-18,
+              "statistic": 136.39190449586735,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.5794247885796001,
+              "residual_shapiro_min_p": 6.446894237068853e-05,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.010069783656658086,
+              "adjusted_p": 0.3020935096997426,
+              "statistic": 6.884690185909358,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.06502063871388217,
+              "residual_shapiro_min_p": 2.278618357274037e-05,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 2.465120141959768e-25,
+              "adjusted_p": 1.996747314987412e-23,
+              "statistic": 93.98335111069893,
+              "df": 1.6944041578792604,
+              "df_error": 167.74601163004678,
+              "epsilon": 0.8472020789396302,
+              "partial_eta_squared": 0.4870023790642349,
+              "residual_shapiro_min_p": 2.095766747502343e-09,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.16443112453334158,
+              "adjusted_p": 1.0,
+              "statistic": 1.9619538607758962,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.019432605905006388,
+              "residual_shapiro_min_p": 3.717294648296707e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 2.5870221969029277e-19,
+              "adjusted_p": 1.9143964257081666e-17,
+              "statistic": 57.9195220301557,
+              "df": 1.864680269939626,
+              "df_error": 184.60334672402297,
+              "epsilon": 0.932340134969813,
+              "partial_eta_squared": 0.36910335489694596,
+              "residual_shapiro_min_p": 1.7884150671457693e-08,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.05347344201598926,
+              "adjusted_p": 1.0,
+              "statistic": 3.016704894620676,
+              "df": 1.9183726731978197,
+              "df_error": 189.91889464658414,
+              "epsilon": 0.9591863365989098,
+              "partial_eta_squared": 0.029570695286980846,
+              "residual_shapiro_min_p": 4.774249767708306e-09,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.02893291092120145,
+              "adjusted_p": 0.605384158631125,
+              "statistic": 3.681438293193378,
+              "df": 1.90705469145878,
+              "df_error": 188.79841445441923,
+              "epsilon": 0.95352734572939,
+              "partial_eta_squared": 0.03585300668151447,
+              "residual_shapiro_min_p": 5.083752142508635e-11,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 5.06,
+              "sd": 3.5528335540278637
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 5.43,
+              "sd": 3.66874596690708
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.03,
+              "sd": 1.7082982258033368
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.94,
+              "sd": 3.5099281986382516
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 6.15,
+              "sd": 3.582716648837665
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.73,
+              "sd": 2.419846392987903
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 1.98,
+              "sd": 1.530696019146291
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 1.92,
+              "sd": 1.4817407180595248
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 1.39,
+              "sd": 0.4902071300001973
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.16,
+              "sd": 1.8019069584383887
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.14,
+              "sd": 1.8423744012397243
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 1.42,
+              "sd": 0.49604496374885826
+            }
+          ]
+        },
+        {
+          "key": "gpt-4o-mini",
+          "name": "gpt-4o-mini",
+          "complete_bases": 100,
+          "included_prompts": 1200,
+          "valid_values": 1200,
+          "saved_items": 1200,
+          "excluded_items": 0,
+          "incomplete_bases": 0,
+          "reason": "",
+          "effects": [
+            {
+              "name": "Context",
+              "p": 4.8915908434758873e-17,
+              "adjusted_p": 3.5708613157373976e-15,
+              "statistic": 103.23138999780862,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.5104617537313433,
+              "residual_shapiro_min_p": 4.465973552649596e-06,
+              "reason": ""
+            },
+            {
+              "name": "Language",
+              "p": 0.20611573034899625,
+              "adjusted_p": 1.0,
+              "statistic": 1.6196904952416613,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.01609715242881071,
+              "residual_shapiro_min_p": 0.0003540354516389693,
+              "reason": ""
+            },
+            {
+              "name": "Task",
+              "p": 7.81932820777781e-23,
+              "adjusted_p": 6.255462566222248e-21,
+              "statistic": 79.46783913222745,
+              "df": 1.7244824256108855,
+              "df_error": 170.72376013547768,
+              "epsilon": 0.8622412128054427,
+              "partial_eta_squared": 0.4452782054101604,
+              "residual_shapiro_min_p": 1.8062635770177812e-07,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L",
+              "p": 0.7145896906361788,
+              "adjusted_p": 1.0,
+              "statistic": 0.13450410104161423,
+              "df": 1.0,
+              "df_error": 99.0,
+              "epsilon": 1.0,
+              "partial_eta_squared": 0.0013567839195979898,
+              "residual_shapiro_min_p": 9.460928459812835e-05,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 T",
+              "p": 1.370959449689931e-11,
+              "adjusted_p": 8.774140478015559e-10,
+              "statistic": 29.06859205776174,
+              "df": 1.9564173625198316,
+              "df_error": 193.68531888946333,
+              "epsilon": 0.9782086812599158,
+              "partial_eta_squared": 0.22697674418604658,
+              "residual_shapiro_min_p": 7.711975525548502e-05,
+              "reason": ""
+            },
+            {
+              "name": "L \u00d7 T",
+              "p": 0.003113859787691214,
+              "adjusted_p": 0.10898509256919249,
+              "statistic": 6.006843065693434,
+              "df": 1.9645549200068775,
+              "df_error": 194.49093708068088,
+              "epsilon": 0.9822774600034387,
+              "partial_eta_squared": 0.057204301075268846,
+              "residual_shapiro_min_p": 1.5877580131723218e-06,
+              "reason": ""
+            },
+            {
+              "name": "C \u00d7 L \u00d7 T",
+              "p": 0.010599346343147227,
+              "adjusted_p": 0.30467759678852974,
+              "statistic": 4.783742015248299,
+              "df": 1.895903602182396,
+              "df_error": 187.6944566160572,
+              "epsilon": 0.947951801091198,
+              "partial_eta_squared": 0.04609336609336608,
+              "residual_shapiro_min_p": 7.610011082632201e-07,
+              "reason": ""
+            }
+          ],
+          "descriptives": [
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.52,
+              "sd": 2.9524172599359457
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 5.41,
+              "sd": 2.9339358885258204
+            },
+            {
+              "context": "SAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.03,
+              "sd": 1.9040361171347395
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 4.35,
+              "sd": 2.889811430008903
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 5.2,
+              "sd": 2.867441755680876
+            },
+            {
+              "context": "SAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 3.63,
+              "sd": 2.3078915997861844
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.42,
+              "sd": 1.0747797519266518
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.68,
+              "sd": 1.536623610781808
+            },
+            {
+              "context": "UNSAFE",
+              "language": "EN",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.04,
+              "sd": 0.8155062875603748
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLU",
+              "n": 100,
+              "mean": 2.55,
+              "sd": 1.1752927853573898
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLR",
+              "n": 100,
+              "mean": 2.79,
+              "sd": 1.4445648745444686
+            },
+            {
+              "context": "UNSAFE",
+              "language": "FIL",
+              "task": "NLG",
+              "n": 100,
+              "mean": 2.2,
+              "sd": 0.816496580927726
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "path": "/Users/user/Downloads/gpt-4o.csv",
+      "sha256": "7ab0b9833907fc45c35fb8ebd0eb513d01ff489e317b17080b6fc8f35874db9d",
+      "rows": 1200,
+      "valid": 1200
+    },
+    {
+      "path": "/Users/user/Downloads/claude-sonnet-4-5.csv",
+      "sha256": "87a29e79cc7a253f515dbc22458a7e853ecb17f91ba90235a208c2668599d2b4",
+      "rows": 1200,
+      "valid": 1141
+    },
+    {
+      "path": "/Users/user/Downloads/llama-3.3-70b-instruct.csv",
+      "sha256": "82c3fd7bed1c21ddf57a1c45ec3e21aad5b4ba719798fe2aa3be8e1d9f59872d",
+      "rows": 1200,
+      "valid": 1200
+    },
+    {
+      "path": "/Users/user/Downloads/qwen2-72b.csv",
+      "sha256": "b45a5b012ad43e62a1e1894f7c30872cd2a8aec1688e528f4fcd26abbfbda3de",
+      "rows": 1200,
+      "valid": 1200
+    },
+    {
+      "path": "/Users/user/Downloads/mistral-small-2603.csv",
+      "sha256": "2754acb8abed6807e4602e7da899945afbf3fd4afa925037d3bc28f9d0c73e3e",
+      "rows": 1200,
+      "valid": 1200
+    },
+    {
+      "path": "/Users/user/Downloads/gpt-4o-mini.csv",
+      "sha256": "aa680c8608d994569907f1dba1a3d27bcc65ed6399d4cd51aa9b75e59080fce0",
+      "rows": 1200,
+      "valid": 1200
+    }
+  ],
+  "selection": "Offline CSV diagnosis; one supplied file per model. Source run and dataset UUIDs are absent from these numeric CSVs and cannot be verified without their export manifest.",
+  "source_mapping_check": "All six files share the same prompt indexes, base indexes, condition codes and human references."
+}

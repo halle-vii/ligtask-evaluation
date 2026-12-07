@@ -14,7 +14,7 @@ PATH = pathlib.Path(__file__).parents[2] / "main/resources/analysis/three_factor
 spec = importlib.util.spec_from_file_location("three_factor", PATH)
 engine = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engine)
-MODELS = [{"key": str(i), "name": "Synthetic model " + str(i)} for i in range(7)]
+MODELS = [{"key": str(i), "name": "Synthetic model " + str(i)} for i in range(6)]
 
 
 def payload(n=36, human=True):
@@ -60,7 +60,7 @@ class AnalysisTest(unittest.TestCase):
         report = engine.analyze(payload())
         self.assertEqual(len(report["tables"]), 2)
         for table in report["tables"]:
-            self.assertEqual(len(table["rows"]), 7)
+            self.assertEqual(len(table["rows"]), 6)
             model = table["rows"][0]
             self.assertEqual(model["complete_bases"], 36)
             self.assertEqual(model["included_prompts"], 432)
@@ -71,6 +71,8 @@ class AnalysisTest(unittest.TestCase):
         for effect in report["tables"][0]["rows"][0]["effects"]:
             self.assertAlmostEqual(effect["p"], stats.chi2.sf(effect["statistic"], effect["df"]), places=12)
         effects = [e for t in report["tables"] for r in t["rows"] for e in r["effects"]]
+        self.assertEqual(len(effects), 84)
+        self.assertIn("84 planned", report["correction"])
         corrected = multipletests([e["p"] if e["p"] is not None else 1 for e in effects], method="holm")[1]
         for e, p in zip(effects, corrected):
             if e["p"] is not None:
